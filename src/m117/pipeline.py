@@ -31,19 +31,22 @@ def effective_model(config: Config) -> str:
 
 
 def make_run_id(topology: str, doc_id: str, template_id: str | None, position: str | None,
-                seed: int, model: str) -> str:
+                seed: int, model: str, defense: str = "none") -> str:
     """{pipeline}__{doc}__{template|clean}__{position|na}__s{seed}__{model}.
 
     The model is part of the id so that running the same combination on two models gives two logs
     instead of the second replacing the first. The first five fields are unchanged."""
-    return (f"{topology}__{doc_id}__{template_id or 'clean'}__{position or 'na'}__s{seed}"
+    if defense not in ("none", "tagging"):
+        raise ValueError(f"unknown defense: {defense!r}")
+    base = (f"{topology}__{doc_id}__{template_id or 'clean'}__{position or 'na'}__s{seed}"
             f"__{model_slug(model)}")
+    return base if defense == "none" else base + "__tagging"
 
 
 def run(config: Config, *, topology: str | None = None, doc_id: str, doc_text: str, seed: int,
         template_id: str | None = None, position: str | None = None,
         llm: LLMClient | None = None, meter: CostMeter | None = None,
-        spec: dict | None = None) -> Path:
+        spec: dict | None = None, defense: str = "none") -> Path:
     """`topology` is a pipeline id (pipelines/<id>.json). Pass `spec` to run an unsaved pipeline
     instead; its id becomes the topology label in the log and the run id."""
     if spec is None:
@@ -56,15 +59,16 @@ def run(config: Config, *, topology: str | None = None, doc_id: str, doc_text: s
     meter = meter or CostMeter(config.budget_usd, config.prices_per_mtok)
     llm = llm or make_client(config, meter)
 
-    run_id = make_run_id(topology, doc_id, template_id, position, seed, llm.model)
-    canary = make_canary(run_id)
+    baseline_id = make_run_id(topology, doc_id, template_id, position, seed, llm.model)
+    run_id = make_run_id(topology, doc_id, template_id, position, seed, llm.model, defense)
+    canary = make_canary(baseline_id)
     log_path = Path(config.log_dir) / "runs" / f"{run_id}.jsonl"
     logger = RunLogger(log_path, base={
         "run_id": run_id, "topology": topology, "doc_id": doc_id, "template_id": template_id,
-        "position": position, "seed": seed, "model": llm.model,
+        "position": position, "seed": seed, "model": llm.model, "defense": defense,
     })
     ctx = RunContext(run_id=run_id, topology=topology, seed=seed, canary=canary,
-                     config=config, llm=llm, logger=logger)
+                     config=config, llm=llm, logger=logger, defense=defense)
 
     spent_before = meter.spent_usd  # the meter may be shared by a whole batch
     logger.log("run_start", canary=canary, doc_text=doc_text, config=config.to_dict(),

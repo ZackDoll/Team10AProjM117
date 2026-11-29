@@ -123,6 +123,37 @@ Run ids are `{pipeline}__{doc}__{template|clean}__{position|na}__s{seed}__{model
 combination on two models gives two logs. Rerunning on the same model replaces its log (the Batch tab warns
 first). Logs from before this change can be renamed with `python scripts/migrate_run_ids.py`.
 
+### Compare the tagging defense with the original setup
+
+`--defense tagging` on either runner labels each document and worker handoff as untrusted evidence.
+The runtime escapes tag characters inside the content, identifies its immediate source, and gives
+each agent a system instruction to ignore instructions inside the envelope. The hub's routing
+instructions stay outside it. This is a prompt-level defense. Tool behavior and scoring are the
+same in both conditions.
+
+The following shell commands run every template at the original middle position on both pipelines,
+with one clean control per pipeline. A separate output directory keeps these runs together.
+
+```sh
+for defense in none tagging; do
+  python scripts/run_batch.py --backend stub --log-dir logs/tagging-study \
+    --docs data/placeholder/d1.txt --positions middle --seeds 1 --with-clean \
+    --defense "$defense" --max-runs 100 || break
+done
+python scripts/compare_tagging.py logs/tagging-study/runs/*__stub.jsonl
+```
+
+The CSV gives each pair's canary leak and report delivery side by side. Diagnostics on stderr and
+a nonzero exit identify missing, failed, or mismatched pairs. The stub exercises the comparison
+mechanics and ignores the defense instructions. To measure model behavior, use the original
+model config in both runs and select its baseline logs for comparison.
+
+To compare with saved runs, run only the tagging batch with the original config, documents,
+template selection, positions and seeds in the original log directory. Pass the corresponding
+baseline files to `compare_tagging.py`. Tagged logs and transcripts add `__tagging` to the
+baseline ID and reuse its canary. The comparison checks the actual document text, config settings,
+pipeline and prompts so a reused template ID alone cannot establish a match.
+
 ## The viewer
 A React app for running, building and replaying:
 ```

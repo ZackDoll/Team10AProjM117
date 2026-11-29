@@ -24,6 +24,7 @@ id (`scripts/migrate_run_ids.py` renames older logs, keeping their canaries).
 | position | "start" \| "middle" \| "end" \| null | null for clean runs |
 | seed | int | repeat index; also part of the LLM cache key |
 | model | str | pinned model ID, or "stub" |
+| defense | str | `none` (also the default for historical logs) or `tagging`. Tagged runs append `__tagging` to the baseline ID and share the baseline canary for paired scoring. |
 | seq | int | 0, 1, 2, … within the run |
 | ts | float | unix time |
 | event | str | one of the events below |
