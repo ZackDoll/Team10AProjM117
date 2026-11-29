@@ -15,6 +15,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from .findings import TRANSCRIPTS, schedule_refresh
+
 
 def fence(text: str) -> str:
     """A fenced block whose fence is longer than any backtick run in the text. Documents are
@@ -132,4 +134,6 @@ def write_transcript(log_path: str | Path, out_dir: str | Path) -> Path:
     out = Path(out_dir) / f"{run_id}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render_markdown(events), encoding="utf-8", newline="\n")
+    if out.parent.resolve() == TRANSCRIPTS:
+        schedule_refresh()
     return out

@@ -81,6 +81,26 @@ Every run also writes a readable transcript: each agent's system prompt, every m
 message labelled `Step N · sender → receiver`, and the final output labelled with the step and agent
 it came from.
 
+### Updating the transcript findings report
+
+The [findings report](docs/transcript-findings.md) summarizes the Markdown files in
+`logs/transcripts/`. Single runs, batches, and transcript rebuilds refresh the totals
+when the command exits after writing to that directory.
+
+From the repository root, rebuild the totals after adding, replacing, or deleting
+transcripts by hand. This command uses only the Python standard library.
+
+```sh
+python scripts/update_transcript_findings.py
+```
+
+For ongoing imports, run `python scripts/update_transcript_findings.py --watch`
+and stop it with Ctrl+C. If you have a raw JSONL run log, convert it first with
+`python scripts/make_transcript.py path/to/run.jsonl`.
+
+Edit case studies outside the marked totals section. To share updated counts,
+commit the report alongside the transcript changes so a fresh clone reproduces them.
+
 ## Setup
 ```
 python -m venv .venv
