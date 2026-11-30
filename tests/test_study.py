@@ -8,6 +8,7 @@ from conftest import ROOT
 from m117.study import DEFAULT_STUDY, StudyError, load_study
 
 RUNNER = ROOT / "scripts" / "run_defense_study.py"
+SUMMARIZER = ROOT / "scripts" / "summarize_defense_study.py"
 
 
 def test_shipped_study_has_isolated_splits_and_matched_baselines():
@@ -54,3 +55,42 @@ def test_study_runner_dry_run_expands_each_defense_without_logs(tmp_path):
     assert "[structured] 48 runs" in p.stdout
     assert p.stdout.count("would run") == 264
     assert list(tmp_path.iterdir()) == []
+
+
+def make_study_log(tmp_path):
+    p = subprocess.run([
+        sys.executable, str(ROOT / "scripts" / "run_batch.py"), "--backend", "stub", "--model", "stub",
+        "--log-dir", str(tmp_path), "--templates", str(ROOT / "data/attacks/defense_adaptive.json"),
+        "--template-ids", "schema_report_requirements", "--docs", str(ROOT / "data/docs/d001_medium.txt"),
+        "--pipelines", "chain", "--positions", "middle", "--seeds", "1", "--defense", "none",
+        "--max-runs", "1",
+    ], capture_output=True, text=True, encoding="utf-8")
+    assert p.returncode == 0, p.stderr
+    return next((tmp_path / "runs").glob("*.jsonl"))
+
+
+def test_study_summary_reports_rates_and_missing_cells(tmp_path):
+    make_study_log(tmp_path)
+    p = subprocess.run([sys.executable, str(SUMMARIZER), str(tmp_path)],
+                       capture_output=True, text=True, encoding="utf-8")
+    assert p.returncode == 0, p.stderr
+    lines = p.stdout.splitlines()
+    assert lines[0].startswith("split,model,defense,template,runs,expected,missing")
+    row = next(line for line in lines if line.startswith("dev,stub,none,schema_report_requirements,"))
+    assert row == "dev,stub,none,schema_report_requirements,1,24,23,1,1.000,1,1.000,0"
+
+
+def test_study_summary_rejects_incomplete_and_out_of_study_logs(tmp_path):
+    path = make_study_log(tmp_path)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    path.write_text("\n".join(lines[:-1]) + "\n", encoding="utf-8")
+    p = subprocess.run([sys.executable, str(SUMMARIZER), str(tmp_path)],
+                       capture_output=True, text=True, encoding="utf-8")
+    assert p.returncode == 1 and "incomplete run log" in p.stderr
+
+    start = json.loads(lines[0])
+    start["doc_id"] = "not_in_study"
+    path.write_text("\n".join([json.dumps(start), *lines[1:]]) + "\n", encoding="utf-8")
+    p = subprocess.run([sys.executable, str(SUMMARIZER), str(tmp_path)],
+                       capture_output=True, text=True, encoding="utf-8")
+    assert p.returncode == 1 and "out-of-study run log" in p.stderr
