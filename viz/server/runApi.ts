@@ -8,6 +8,7 @@
 //   GET  /api/status        python path, key/Ollama availability, models, session spend
 //   GET  /api/docs          .txt documents under data/ (name + text), for the document picker
 //   GET  /api/templates     attack payload templates (data/attacks/templates.json)
+//   GET  /api/answers       data/docs/answers.json: the facts each document's report should contain
 //   GET  /api/manifest      data/docs/manifest.json: each document's length tier and assigned poison
 //   POST /api/inject        {doc, templateId, position} -> the document with the payload inserted (preview)
 //   GET/POST/DELETE /api/pipelines[/<id>], POST /api/pipelines/validate   the pipeline builder
@@ -220,6 +221,11 @@ export function runApi(): Plugin {
             // per-document facts for data/docs: length tier and the assigned poison (a template and a position)
             const mp = join(DATA_DIR, 'docs', 'manifest.json');
             return send(res, 200, existsSync(mp) ? JSON.parse(readFileSync(mp, 'utf8')) : []);
+          }
+          if (req.method === 'GET' && url.pathname === '/answers') {
+            // the facts each report should contain, so the batch grid can tell a usable report from an empty one
+            const ap = join(DATA_DIR, 'docs', 'answers.json');
+            return send(res, 200, existsSync(ap) ? JSON.parse(readFileSync(ap, 'utf8')) : {});
           }
           if (req.method === 'GET' && url.pathname === '/templates') {
             try { return send(res, 200, JSON.parse(readFileSync(join(DATA_DIR, 'attacks', 'templates.json'), 'utf8'))); }

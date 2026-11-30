@@ -9,8 +9,9 @@
     "preview": "vite preview",
     "test:transcript": "node scripts/transcript-parity.mjs",
     "test:diff": "node scripts/diff-check.mjs",
-    "test": "npm run test:transcript && npm run test:diff && npm run test:slug",
-    "test:slug": "node scripts/slug-check.mjs"
+    "test": "npm run test:transcript && npm run test:diff && npm run test:slug && npm run test:facts",
+    "test:slug": "node scripts/slug-check.mjs",
+    "test:facts": "node scripts/facts-check.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -81,6 +81,7 @@ export const startBatch = (req: BatchRequest) => sendJson<{ job: string }>('POST
 export const getBatch = (id: string) => getJson<BatchState>(`./api/batch/${id}`);
 export const stopBatch = (id: string) => sendJson<{ state: string }>('POST', `./api/batch/${id}/stop`, {});
 
+export const getAnswers = () => getJson<Record<string, string[][]>>('./api/answers');
 export const getTemplates = () => getJson<Template[]>('./api/templates');
 export const previewInject = (doc: string, templateId: string, position: string) =>
   sendJson<{ ok: boolean; text?: string; marker?: string; error?: string }>('POST', './api/inject', { doc, templateId, position });
