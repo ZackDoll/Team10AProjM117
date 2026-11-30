@@ -209,7 +209,7 @@ export function LargeTab({ runs, onRefresh, onOpenRun }: Props) {
 
   const csv = () => {
     const head = ['row', ...cols.flatMap(c => [`${c.label} (%)`, `${c.label} (runs)`])];
-    const body = (view === 'graph' ? rows.filter(r => !r.plain) : rows).map(r => [r.label, ...(view === 'graph' ? [chosen] : cols.map(c => c.id))
+    const body = (view === 'graph' ? rows.filter(r => !r.plain || r.id === '_leaked') : rows).map(r => [r.label, ...(view === 'graph' ? [chosen] : cols.map(c => c.id))
       .flatMap(c => { const v = cell(r.id, c); return [v.value === null ? '' : Math.round(v.value * 100), v.detail]; })]);
     saveCsv([view === 'graph' ? ['row', `${NAME[chosen]} (%)`, `${NAME[chosen]} (runs)`] : head, ...body], fileName);
   };
@@ -343,7 +343,8 @@ export function LargeTab({ runs, onRefresh, onOpenRun }: Props) {
           <div className="table-wrap heat-wrap">
             {view === 'graph' && spec ? (
               <HeatGraph spec={spec} title={title} subtitle={`${subtitle} · n=${group(chosen).length}`} svgRef={el => { svg.current = el; }}
-                value={id => cell(id, chosen)} picked={picked?.row ?? null} onPick={id => setPicked({ row: id, col: chosen })} />
+                value={id => cell(id, chosen)} picked={picked?.row ?? null} onPick={id => setPicked({ row: id, col: chosen })}
+                leak={cell('_leaked', chosen)} leakPicked={picked?.row === '_leaked'} onPickLeak={() => setPicked({ row: '_leaked', col: chosen })} />
             ) : (
               <HeatMap title={title} subtitle={subtitle} rows={rows} cols={cols} cell={cell} svgRef={el => { svg.current = el; }}
                 picked={picked ? `${picked.row}|${picked.col}` : null} onPick={(row, col) => setPicked({ row, col })} />

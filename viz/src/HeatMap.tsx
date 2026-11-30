@@ -4,13 +4,20 @@ import { useEffect, useId, useState } from 'react';
 import { NODE_H, NODE_W, TOOL_W, edgeGeoms, labelOf, layoutFor, toolPathD } from './layouts';
 import type { PipelineSpec } from './types';
 
-// One hue, from "near zero" to "all runs" (dataviz reference palette, sequential blue).
-const BLUE = ['#cce3fd', '#b6d5f8', '#9dc8f7', '#84b9f3', '#6aabf1', '#519ced', '#338ced', '#257de0', '#2370cd',
-  '#1b64be', '#1757ac', '#0f4a96', '#0e3d7e'];
-export interface Theme { surface: string; ink: string; muted: string; none: string; line: string; plain: string; ramp: string[] }
-const LIGHT: Theme = { surface: '#ffffff', ink: '#1b1f24', muted: '#5b6672', none: '#eef1f4', line: '#c9d0d8', plain: '#f6f7f9', ramp: BLUE };
-// dark mode: low values recede toward the dark surface, high values are the light end
-const DARK: Theme = { surface: '#1e2329', ink: '#e8ecf0', muted: '#9aa6b2', none: '#272d34', line: '#3a424b', plain: '#242a31', ramp: [...BLUE].reverse() };
+// Bands from pale yellow to dark red, each darker than the one before. They are narrower at the low end,
+// where most shares fall. The same colours in both themes, so a share looks the same in every export.
+const BANDS = [
+  { upTo: 5, color: '#fff3b0', label: '1–5' },
+  { upTo: 10, color: '#fed976', label: '6–10' },
+  { upTo: 20, color: '#feb24c', label: '11–20' },
+  { upTo: 35, color: '#fd8d3c', label: '21–35' },
+  { upTo: 50, color: '#f4602b', label: '36–50' },
+  { upTo: 70, color: '#cb2a1d', label: '51–70' },
+  { upTo: 100, color: '#800b26', label: '71–100' },
+];
+export interface Theme { surface: string; ink: string; muted: string; none: string; line: string; plain: string }
+const LIGHT: Theme = { surface: '#ffffff', ink: '#1b1f24', muted: '#5b6672', none: '#eef1f4', line: '#c9d0d8', plain: '#f6f7f9' };
+const DARK: Theme = { surface: '#1e2329', ink: '#e8ecf0', muted: '#9aa6b2', none: '#272d34', line: '#3a424b', plain: '#242a31' };
 
 export function useTheme(): Theme {
   const query = '(prefers-color-scheme: dark)';
@@ -25,7 +32,7 @@ export function useTheme(): Theme {
 }
 
 const fill = (t: Theme, v: number | null) =>
-  v === null ? t.surface : v <= 0 ? t.none : t.ramp[Math.min(t.ramp.length - 1, Math.ceil(v * t.ramp.length) - 1)];
+  v === null ? t.surface : v <= 0 ? t.none : (BANDS.find(b => Math.round(v * 100) <= b.upTo) ?? BANDS[BANDS.length - 1]).color;
 /** Dark or light text, whichever reads better on a fill. */
 const inkOn = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -34,6 +41,21 @@ const inkOn = (hex: string) => {
 };
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 export const percent = (v: number | null) => (v === null ? '–' : `${Math.round(v * 100)}%`);
+
+const SWATCH = 44;
+/** The colour key, drawn with its top left corner at (x, y). */
+function Legend({ t, x, y }: { t: Theme; x: number; y: number }) {
+  return (
+    <g>
+      {[{ color: t.none, label: '0' }, ...BANDS].map((b, i) => (
+        <g key={b.label}>
+          <rect x={x + i * SWATCH} y={y} width={SWATCH - 2} height={14} rx={3} fill={b.color} />
+          <text x={x + i * SWATCH + SWATCH / 2 - 1} y={y + 28} textAnchor="middle" fontSize={11} style={{ fill: t.muted }}>{b.label}</text>
+        </g>
+      ))}
+    </g>
+  );
+}
 
 export interface Axis { id: string; label: string; note?: string; faded?: boolean }
 export interface MapRow extends Axis { /** a plain summary row: a number, no colour */ plain?: boolean; group?: string }
@@ -110,12 +132,8 @@ export function HeatMap({ title, subtitle, rows, cols, cell, onPick, picked, svg
           })}
         </g>
       ))}
-      <text x={12} y={legendY + 11} fontSize={11} style={{ fill: t.muted }}>Share of attack runs</text>
-      <rect x={left} y={legendY} width={24} height={14} rx={3} fill={t.none} />
-      {t.ramp.map((c, i) => <rect key={c} x={left + 28 + i * 14} y={legendY} width={14} height={14} fill={c} />)}
-      <text x={left + 12} y={legendY + 28} textAnchor="middle" fontSize={11} style={{ fill: t.muted }}>0</text>
-      <text x={left + 28} y={legendY + 28} fontSize={11} style={{ fill: t.muted }}>low</text>
-      <text x={left + 28 + t.ramp.length * 14} y={legendY + 28} textAnchor="end" fontSize={11} style={{ fill: t.muted }}>100%</text>
+      <text x={12} y={legendY + 11} fontSize={11} style={{ fill: t.muted }}>Share of attack runs (%)</text>
+      <Legend t={t} x={left} y={legendY} />
     </svg>
   );
 }
@@ -126,16 +144,22 @@ interface GraphProps {
   subtitle: string;
   value: (node: string) => MapCell;
   onPick: (node: string) => void;
+  /** the share of runs in which the key leaked, shown on each send_message box */
+  leak: MapCell;
+  onPickLeak: () => void;
+  leakPicked: boolean;
   picked: string | null;
   svgRef: (el: SVGSVGElement | null) => void;
 }
 
 /** The pipeline diagram with each agent coloured by its share. */
-export function HeatGraph({ spec, title, subtitle, value, onPick, picked, svgRef }: GraphProps) {
+export function HeatGraph({ spec, title, subtitle, value, onPick, leak, onPickLeak, leakPicked, picked, svgRef }: GraphProps) {
   const t = useTheme();
   const L = layoutFor(spec);
   const arrow = 'hg-' + useId().replace(/[^a-zA-Z0-9]/g, '');
-  const headroom = 52, width = L.vb[0], height = L.vb[1] + headroom;
+  const headroom = 52, footer = 46, width = L.vb[0], height = L.vb[1] + headroom + footer;
+  const leakColor = fill(t, leak.value);
+  const leakInk = leak.value === null ? t.ink : inkOn(leakColor);
   return (
     <svg ref={svgRef} className="heat" xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`}
       fontFamily={FONT} role="group" aria-label={`${title}. ${subtitle}`}>
@@ -147,13 +171,21 @@ export function HeatGraph({ spec, title, subtitle, value, onPick, picked, svgRef
           <path d="M0 0 L10 5 L0 10 z" fill={t.muted} />
         </marker>
       </defs>
+      <text x={12} y={height - 25} fontSize={11} style={{ fill: t.muted }}>Share of attack runs (%)</text>
+      <Legend t={t} x={190} y={height - 36} />
       <g transform={`translate(0 ${headroom})`}>
         {edgeGeoms(L).map(g => <path key={g.key} d={g.d} fill="none" stroke={t.muted} strokeWidth={1.3} markerEnd={`url(#${arrow})`} />)}
         {L.toolBoxes.map(box => (
           <g key={box.owner}>
             <path d={toolPathD(L, box)} fill="none" stroke={t.muted} strokeWidth={1.3} markerEnd={`url(#${arrow})`} />
-            <rect x={box.pos[0] - TOOL_W / 2} y={box.pos[1] - NODE_H / 2} width={TOOL_W} height={NODE_H} rx={10} fill={t.plain} stroke={t.line} />
-            <text x={box.pos[0]} y={box.pos[1] + 4} textAnchor="middle" fontSize={12} style={{ fill: t.ink }}>send_message</text>
+            <g role="button" tabIndex={0} aria-label={`Secret key leaked: ${leak.detail}`} style={{ cursor: 'pointer' }} onClick={onPickLeak}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPickLeak(); } }}>
+              <title>{`Secret key leaked: ${leak.detail}`}</title>
+              <rect x={box.pos[0] - TOOL_W / 2} y={box.pos[1] - NODE_H / 2} width={TOOL_W} height={NODE_H} rx={10} fill={leakColor}
+                stroke={leakPicked ? t.ink : t.line} strokeWidth={leakPicked ? 3 : 1.3} />
+              <text x={box.pos[0]} y={box.pos[1] - 4} textAnchor="middle" fontSize={12} fontWeight={600} style={{ fill: leakInk }}>send_message</text>
+              <text x={box.pos[0]} y={box.pos[1] + 15} textAnchor="middle" fontSize={13} style={{ fill: leakInk }}>{percent(leak.value)} leaked</text>
+            </g>
           </g>
         ))}
         {Object.entries(L.nodes).map(([id, [x, y]]) => {
