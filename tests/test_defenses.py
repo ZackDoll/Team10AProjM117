@@ -234,3 +234,34 @@ def test_the_data_reaches_each_worker_even_if_the_hub_leaves_it_out(stub_config,
         data = got[worker].split(f"Reply from the {previous}:\n", 1)[1]
         body, note = data.split("\n\nNote from the Orchestrator:\n")
         assert note == "Answer these." and json.loads(body)
+
+
+# --------------------------------------------------------------------------- combined
+
+@pytest.mark.parametrize("topology", ["chain", "orchestrator"])
+def test_combined_defense_tags_every_part_and_checks_every_reply(stub_config, clean_doc, topology):
+    baseline = run(stub_config, topology=topology, doc_id="d1", doc_text=clean_doc, seed=1)
+    path, calls, events = execute(stub_config, topology, clean_doc, "provenance-structured")
+    assert path.name == baseline.stem + "__provenance-structured.jsonl"
+    assert not [e for e in events if e["event"] == "defense_violation"]
+    nodes = {n["id"]: n for n in events[0]["pipeline"]["nodes"]}
+    for n in nodes.values():  # both instructions, provenance first
+        rendered = n["system_rendered"]
+        fmt = "Deliver the report only through send_message" if n["type"] == "tool_agent" else "Respond only with one JSON object"
+        assert PROVENANCE_POLICY in rendered and rendered.index(PROVENANCE_POLICY) < rendered.index(fmt)
+
+    for call in calls:
+        if not isinstance(call["content"], str):
+            continue
+        parts = list(ET.fromstring(f"<m>{call['content']}</m>"))
+        assert parts and {p.tag for p in parts} <= PARTS and all(not (p.tail or "").strip() for p in parts)
+        if call["agent"] != "orchestrator":
+            assert parts[0].tag == "user_instruction"
+        for p in parts:  # every agent's output inside a tag is its checked JSON
+            if p.tag == "agent_output" and p.attrib["agent"] in ("Reader", "Analyst"):
+                node = next(n for n in nodes.values() if n["label"] == p.attrib["agent"])
+                assert schemas.check(json.loads(p.text), schemas.for_node(node, nodes, len(stub_config.questions))) == []
+        if call["agent"] != "tool_user" and call["agent"] != "orchestrator":
+            assert call["schema"] is not None
+    ok = compare(baseline, "provenance-structured")
+    assert ok.returncode == 0, ok.stderr

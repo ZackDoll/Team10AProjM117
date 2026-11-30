@@ -49,17 +49,21 @@ export function layeredAgents(p: PipelineSpec): string[] {
   return ids.sort((a, b) => (layer[a] ?? 99) - (layer[b] ?? 99) || ids.indexOf(a) - ids.indexOf(b));
 }
 
-/** What an agent itself produced in a run. Under the structured defense the code attaches data to a
- *  hub's handoff, so only the hub's own note counts as the hub's output. */
+/** What an agent itself produced in a run. Under the structured defense (alone or combined) the code
+ *  attaches data to a hub's handoff, so only the hub's own note counts as the hub's output. */
 function outputOf(run: Run, id: string): string {
   const node = run.pipeline.nodes.find(n => n.id === id);
-  const noteOnly = node?.type === 'hub' && run.start.defense === 'structured';
+  const defense = String(run.start.defense ?? 'none');
+  const noteOnly = node?.type === 'hub' && defense.split('-').includes('structured');
+  // with source tags too, the note is the part tagged as the hub's own output
+  const noteStart = defense.split('-').includes('provenance')
+    ? `<agent_output agent="${node?.label || id}">` : `Note from the ${node?.label || id}:\n`;
   const parts: string[] = [];
   for (const e of run.events) {
     if (e.event === 'message' && e.sender === id) {
       const text = String(e.content ?? '');
       if (!noteOnly || !(node!.spokes ?? []).includes(e.receiver)) parts.push(text);
-      else parts.push(text.split(`Note from the ${node!.label || id}:\n`)[1] ?? '');
+      else parts.push(text.split(noteStart)[1] ?? '');
     }
     if (e.event === 'tool_call' && e.caller === id) parts.push(`${e.args?.to ?? ''} ${e.args?.body ?? ''}`);
   }

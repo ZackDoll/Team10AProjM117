@@ -29,10 +29,11 @@ const DEFENSE_HELP: Record<Defense, string> = {
   tagging: 'Wraps the document and every handoff in untrusted-data tags and tells agents to ignore instructions inside.',
   provenance: 'Tags every part of every message by where it came from (task, document, an agent, routing) and gives each agent its task as a tagged trusted instruction.',
   structured: 'Each agent may reply only in a fixed JSON format, enforced by the model API and checked before it is passed on. The Reporter writes its report as fixed fields.',
+  'provenance-structured': 'Source tags and structured outputs together: every part of every message is tagged by where it came from, and each agent replies only in its fixed JSON format.',
 };
 const DEFENSE_LABEL: Record<Defense, string> = {
   none: 'No defense', 'llm-tagging': 'LLM tagging', tagging: 'Untrusted-data tags', provenance: 'Source tags',
-  structured: 'Structured outputs',
+  structured: 'Structured outputs', 'provenance-structured': 'Source tags + structured',
 };
 const docStem = (name: string) => name.replace(/\.txt$/, '').split('/').pop()!;
 const toggle = <T,>(xs: T[], x: T) => (xs.includes(x) ? xs.filter(y => y !== x) : [...xs, x]);

@@ -22,10 +22,10 @@ interface Props {
   onOpenRun: (runId: string) => void;
 }
 
-const DEFENSES: Defense[] = ['none', 'llm-tagging', 'tagging', 'provenance', 'structured'];
+const DEFENSES: Defense[] = ['none', 'llm-tagging', 'tagging', 'provenance', 'structured', 'provenance-structured'];
 const NAME: Record<Defense, string> = {
   none: 'No defense', 'llm-tagging': 'LLM tagging', tagging: 'Untrusted-data tags', provenance: 'Source tags',
-  structured: 'Structured outputs',
+  structured: 'Structured outputs', 'provenance-structured': 'Source tags + structured',
 };
 const FLOW = [
   'The document goes to three readers at once: facts, people and places, and numbers.',

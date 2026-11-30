@@ -27,7 +27,7 @@ from typing import Any
 from .agents import Agent, Orchestrator, ToolUser
 from . import schemas
 from .context import RunContext
-from .defenses import TAGGING_POLICY, system_suffix, tag, task_for, trusted  # noqa: F401 (TAGGING_POLICY: older imports)
+from .defenses import TAGGING_POLICY, system_suffix, tag, task_for, trusted, uses  # noqa: F401 (TAGGING_POLICY: older imports)
 
 ROOT = Path(__file__).resolve().parents[2]
 PIPELINES_DIR = ROOT / "pipelines"
@@ -307,7 +307,7 @@ def _doc_block(doc: str) -> str:
 def _build(node: dict, ctx: RunContext, nodes: dict):
     system = render_system(node, ctx, nodes)
     schema = None
-    if ctx.defense == "structured":
+    if uses(ctx.defense, "structured"):
         schema = (schemas.report_tool(ctx.config.user_address) if node["type"] == "tool_agent"
                   else schemas.for_node(node, nodes, len(ctx.config.questions)))
     if node["type"] == "agent":
@@ -323,7 +323,7 @@ def _label(nodes: dict, nid: str) -> str:
 
 def _data(ctx: RunContext, nodes: dict, src: str, content: str) -> str:
     """Data arriving from `src` ("user" means the document), as the run's defense presents it."""
-    if ctx.defense == "provenance":
+    if uses(ctx.defense, "provenance"):
         return (tag("document", content, source="user") if src == "user"
                 else tag("agent_output", content, agent=_label(nodes, src)))
     if src == "user":
@@ -335,19 +335,24 @@ def _handoff(ctx: RunContext, hub_node: dict, worker: dict, nodes: dict, text: s
     """What a worker receives when the hub writes `text` for it. `attached` is what the hub was
     last given: its own input, or the previous worker's reply."""
     hub_id = hub_node["id"]
-    if ctx.defense == "provenance":
-        return trusted("user_instruction", task_for(worker)) + "\n" + tag("agent_output", text, agent=_label(nodes, hub_id))
-    if ctx.defense == "structured":
+    provenance = uses(ctx.defense, "provenance")
+    if uses(ctx.defense, "structured"):
         # the hub's reply was already checked against its schema; the runtime decides the routing
         data = json.loads(text)
         if data["worker"] != _label(nodes, worker["id"]):
             ctx.logger.log("defense_violation", agent=hub_id, defense=ctx.defense,
                            problems=[f"wrote for {data['worker']!r}, not {_label(nodes, worker['id'])!r}"])
         # the data travels beside the hub's note, so a note that drops or rewrites it loses nothing
+        note = data["content"].strip()
+        if provenance:  # with source tags each part says where it came from, the note included
+            return "\n".join([trusted("user_instruction", task_for(worker)), attached]
+                             + ([tag("agent_output", data["content"], agent=_label(nodes, hub_id))] if note else []))
         parts = [f"Your task: {task_for(worker)}", attached]
-        if data["content"].strip():
+        if note:
             parts.append(f"Note from the {_label(nodes, hub_id)}:\n{data['content']}")
         return "\n\n".join(parts)
+    if provenance:
+        return trusted("user_instruction", task_for(worker)) + "\n" + tag("agent_output", text, agent=_label(nodes, hub_id))
     return ctx.evidence(hub_id, text, _label(nodes, hub_id))
 
 
@@ -356,6 +361,7 @@ def _run_hub(ctx: RunContext, hub_node: dict, hub: Orchestrator, nodes: dict, ag
     """hub -> spoke -> hub for each spoke in order, then return the last spoke's reply.
     `attached` is the hub's input without its routing text."""
     sp_ids = hub_node["spokes"]
+    provenance = uses(ctx.defense, "provenance")
     to_spoke = hub.turn(ctx, received)
     reply = ""
     for k, sid in enumerate(sp_ids):
@@ -363,12 +369,13 @@ def _run_hub(ctx: RunContext, hub_node: dict, hub: Orchestrator, nodes: dict, ag
         ctx.message(hub_node["id"], sid, to_spoke)
         reply = agents[sid].step(ctx, to_spoke)
         evidence = _data(ctx, nodes, sid, reply)
-        latest = f"Reply from the {_label(nodes, sid)}:\n{evidence}"
+        # source tags already name the worker, so the reply needs no heading of its own
+        latest = evidence if provenance else f"Reply from the {_label(nodes, sid)}:\n{evidence}"
         # a hub with "forward": "all" gives each worker everything so far, not just the last reply
-        attached = f"{attached}\n\n{latest}" if hub_node.get("forward") == "all" else latest
+        attached = f"{attached}{chr(10) if provenance else chr(10) * 2}{latest}" if hub_node.get("forward") == "all" else latest
         if k < len(sp_ids) - 1:
             nxt = f"Write the message for the {_label(nodes, sp_ids[k + 1])}."
-            if ctx.defense == "provenance":
+            if provenance:
                 back = evidence + "\n" + trusted("runtime", nxt)
             else:
                 back = f"The {_label(nodes, sid)} returned:\n{evidence}\n\n{nxt}"
@@ -384,7 +391,7 @@ def run_spec(ctx: RunContext, spec: dict, doc: str) -> str:
     nodes = {n["id"]: n for n in spec["nodes"]}
     agents = {nid: _build(n, ctx, nodes) for nid, n in nodes.items()}
     outputs: dict[str, str] = {}
-    provenance = ctx.defense == "provenance"
+    provenance = uses(ctx.defense, "provenance")
 
     for nid in _topo_order(spec):
         node = nodes[nid]
