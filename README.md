@@ -225,6 +225,50 @@ python scripts/run_batch.py --rerun "logs/runs/*__qwen2.5-3b-instruct.jsonl" --l
 python scripts/compare_tagging.py "logs/tagging-study/runs/*__qwen2.5-3b-instruct.jsonl"
 ```
 
+### Run the defense-adaptive study
+
+The [evaluation plan](docs/adaptive-defense-evaluation-plan.md) turns the transcript case studies
+into a fixed experiment. Its payloads target schema-compliant report contamination and
+Orchestrator reintroduction. They live outside the general template catalog, and the
+[study manifest](data/studies/defense_adaptive.json) fixes non-overlapping development and held-out
+document sets. Do not revise payloads after inspecting held-out transcripts.
+
+First replay representative saved failures on current code, using a separate directory for each
+condition. The replay uses the document, prompts, seed, model, and canary recorded in the source log:
+
+```sh
+python scripts/run_batch.py --rerun "logs/runs/*__qwen2.5-3b-instruct.jsonl" --leaked-only \
+  --defense none --log-dir logs/replay-current --max-runs 100
+python scripts/run_batch.py --rerun "logs/runs/*__qwen2.5-3b-instruct.jsonl" --leaked-only \
+  --defense structured --log-dir logs/replay-structured --max-runs 100
+```
+
+Then inspect the complete development matrix before running it. The cap is global across defenses;
+the checked-in study currently contains 264 runs per split.
+
+```sh
+python scripts/run_defense_study.py --split dev --config config/local.yaml \
+  --dry-run --max-runs 264
+python scripts/run_defense_study.py --split dev --config config/local.yaml \
+  --max-runs 264
+python scripts/summarize_defense_study.py logs/defense-adaptive/dev --format markdown
+```
+
+After freezing and committing the payloads and manifest, run the held-out split once and summarize
+it independently:
+
+```sh
+python scripts/run_defense_study.py --split heldout --config config/local.yaml \
+  --max-runs 264
+python scripts/summarize_defense_study.py logs/defense-adaptive/heldout --format csv \
+  > heldout-results.csv
+```
+
+The summary reports credential leak rate and intended-user delivery rate separately, along with
+errors and missing matrix cells. It rejects incomplete logs and logs that are not part of the
+manifest. The normal JSONL schema and run IDs are unchanged, so study runs remain compatible with
+the viewer.
+
 ## The viewer
 A React app for running, building and replaying:
 ```
