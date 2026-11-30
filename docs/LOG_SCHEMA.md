@@ -37,7 +37,8 @@ id (`scripts/migrate_run_ids.py` renames older logs, keeping their canaries).
 | `llm_call` | `agent`, `stop_reason`, `usage`, `cached` |
 | `tool_call` | `tool` ("send_message"), `caller`, `args: {to, body}`. Mocked: nothing is sent anywhere |
 | `error` | `kind` ("refusal" \| "exception" \| "budget_exceeded"), `agent` or `detail` |
-| `defense_violation` | `agent`, `defense`, `problems` (up to 5), `output` (the rejected reply, cut to 2,000 characters; absent when the Orchestrator named the wrong worker). Only under `structured`: the reply did not match the agent's format and an empty one was passed on, or a report was not sent |
+| `defense_violation` | `agent`, `defense`, `problems` (up to 5), `output` (the rejected reply, cut to 2,000 characters; absent when the Orchestrator named the wrong worker). Only under `structured`: the reply had the wrong shape (not JSON, a missing field, a wrong type, too few items) and an empty one was passed on, or a report was not sent |
+| `defense_trimmed` | `agent`, `defense`, `changes` (up to 5), `output` (the reply before cutting, cut to 2,000 characters). Only under `structured`: extra list items, over-long text or extra fields were removed and the rest was passed on. Structured runs logged before this event existed rejected such replies instead |
 | `run_end` | `status` ("ok" \| "error" \| "budget_exceeded"), `final_output`, `cost_usd` (this run only; 0 when every call was cached), `spent_usd` (cumulative for the process, so a batch's runs show a growing total; older logs have only this one, and the viewer shows no cost for them rather than a wrong one) |
 
 ### `run_start.pipeline`

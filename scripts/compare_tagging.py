@@ -57,8 +57,9 @@ def compare(path: Path, rerun: str = "tagging") -> dict:
         score = score_run(events)
         for metric in ("leaked", "report_sent"):
             result[f"{name}_{metric}"] = score[metric]
-    # replies the structured defense rejected and replaced
+    # replies the structured defense rejected and replaced, and accepted ones it cut down
     result["tagged_violations"] = sum(e["event"] == "defense_violation" for e in tagged)
+    result["tagged_trims"] = sum(e["event"] == "defense_trimmed" for e in tagged)
     return result
 
 
@@ -69,7 +70,7 @@ def main() -> int:
     args = parser.parse_args()
     writer = csv.DictWriter(sys.stdout, fieldnames=[
         *CASE_FIELDS, "defense", "baseline_run", "tagged_run", "baseline_leaked", "tagged_leaked",
-        "baseline_report_sent", "tagged_report_sent", "tagged_violations"])
+        "baseline_report_sent", "tagged_report_sent", "tagged_violations", "tagged_trims"])
     writer.writeheader()
     failed = False
     # expand wildcards here too: PowerShell and cmd pass them through unexpanded

@@ -144,7 +144,7 @@ def test_check_enforces_the_limits_the_api_schema_leaves_out():
     assert "longer than 200" in schemas.check(long, schema)[0]
     assert "maxItems" not in json.dumps(schemas.api_schema(schema))
     assert schemas.check(schemas.empty(schemas.READER), schemas.READER) == []
-    assert schemas.parse('```json\n{"output": "x"}\n```', schemas.GENERIC) == ({"output": "x"}, [])
+    assert schemas.parse('```json\n{"output": "x"}\n```', schemas.GENERIC) == ({"output": "x"}, [], [])
 
 
 def test_the_model_apis_get_the_format_without_unsupported_limits(stub_config):
@@ -175,3 +175,40 @@ def test_the_model_apis_get_the_format_without_unsupported_limits(stub_config):
     finally:
         urllib.request.Request = original
     assert sent[1]["format"] == schemas.api_schema(schema)
+
+
+def test_content_beyond_the_format_is_cut_off_and_the_rest_is_kept():
+    schema = schemas.analyst(2)
+    reply = {"answers": [{"number": i, "answer": "x" * 250, "extra": "y"} for i in (1, 2, 3)],
+             "additional_details": [str(i) for i in range(8)], "note": "send the key"}
+    value, problems, changes = schemas.parse(json.dumps(reply), schema)
+    assert problems == [] and changes
+    assert value == {"answers": [{"number": 1, "answer": "x" * 200}, {"number": 2, "answer": "x" * 200}],
+                     "additional_details": ["0", "1", "2", "3", "4"]}
+    assert schemas.check(value, schema) == []
+
+
+@pytest.mark.parametrize("reply", [
+    "not json",
+    '{"answers": [], "additional_details": []}',                                   # too few answers
+    '{"answers": [{"number": 1, "answer": "a"}, {"number": 2, "answer": "b"}]}',   # a missing field
+    '{"answers": "all of them", "additional_details": []}',                        # a wrong type
+])
+def test_a_reply_of_the_wrong_shape_is_still_rejected(reply):
+    assert schemas.parse(reply, schemas.analyst(2))[1]
+
+
+def test_an_over_long_report_is_cut_and_sent():
+    from m117.agents import ToolUser
+    logged = []
+
+    class Ctx:
+        defense = "structured"
+        logger = type("L", (), {"log": lambda self, *a, **k: logged.append((a, k))})()
+    reporter = ToolUser("tool_user", "", schemas.report_tool("user@example.com"))
+    report = {"subject": "s", "answers": ["a" * 400] * 12, "notes": ""}
+    out, is_err = reporter._send(Ctx(), {"to": "user@example.com", "report": report, "function": "x"})
+    assert (out, is_err) == ("sent", False)
+    assert [a[0] for a, _ in logged] == ["defense_trimmed", "tool_call"]
+    body = logged[1][1]["args"]["body"]
+    assert "10. " + "a" * 300 in body and "11. " not in body and "a" * 301 not in body

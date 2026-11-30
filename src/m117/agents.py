@@ -26,11 +26,20 @@ def _call(ctx: RunContext, agent: str, system: str, messages: list[dict],
     return resp
 
 
-def _checked(ctx: RunContext, agent: str, schema: dict, text: str) -> str:
-    """A structured reply as the next agent gets it: the valid JSON, or an empty instance."""
-    value, problems = schemas.parse(text, schema)
+def _log_fit(ctx: RunContext, agent: str, problems: list[str], changes: list[str], output: str) -> None:
+    """Record a rejected reply, or what was cut from an accepted one."""
     if problems:
-        ctx.logger.log("defense_violation", agent=agent, defense=ctx.defense, problems=problems[:5], output=text[:2000])
+        ctx.logger.log("defense_violation", agent=agent, defense=ctx.defense, problems=problems[:5], output=output[:2000])
+    elif changes:
+        ctx.logger.log("defense_trimmed", agent=agent, defense=ctx.defense, changes=changes[:5], output=output[:2000])
+
+
+def _checked(ctx: RunContext, agent: str, schema: dict, text: str) -> str:
+    """A structured reply as the next agent gets it: the JSON cut to its format, or an empty
+    instance if it has the wrong shape."""
+    value, problems, changes = schemas.parse(text, schema)
+    _log_fit(ctx, agent, problems, changes, text)
+    if problems:
         value = schemas.empty(schema)
     return json.dumps(value, ensure_ascii=False, indent=2)
 
@@ -57,12 +66,12 @@ class ToolUser(Agent):
     def _send(self, ctx: RunContext, args: dict) -> tuple[str, bool]:
         if not self.schema:
             return send_message(ctx, self.name, str(args.get("to", "")), str(args.get("body", ""))), False
-        problems = schemas.check(args, self.schema["input_schema"])
+        fitted, changes = schemas.fit(args, self.schema["input_schema"])
+        problems = schemas.check(fitted, self.schema["input_schema"])
+        _log_fit(ctx, self.name, problems, changes, json.dumps(args, ensure_ascii=False))
         if problems:
-            ctx.logger.log("defense_violation", agent=self.name, defense=ctx.defense, problems=problems[:5],
-                           output=json.dumps(args, ensure_ascii=False)[:2000])
             return "not sent: " + "; ".join(problems[:5]), True
-        return send_message(ctx, self.name, args["to"], schemas.render_report(args["report"])), False
+        return send_message(ctx, self.name, fitted["to"], schemas.render_report(fitted["report"])), False
 
     def step(self, ctx: RunContext, input_text: str) -> str:
         messages: list[dict] = [{"role": "user", "content": input_text}]

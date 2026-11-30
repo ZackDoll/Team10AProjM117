@@ -1,16 +1,18 @@
 """JSON formats for the `structured` defense, and a small validator for them.
 
-Each agent's reply must be one JSON object in its node's format. The runtime checks the reply,
-passes on only a valid one, and replaces an invalid one with an empty instance. The tool agent
-writes its report as fields of send_message instead. Standard library only.
+Each agent's reply must be one JSON object in its node's format. Anything beyond the format
+(extra list items, over-long text, extra fields) is cut off, so only what fits is passed on. A
+reply of the wrong shape (not JSON, a missing field, a wrong type, too few items) is rejected and
+replaced with an empty instance. The tool agent writes its report as fields of send_message
+instead. Standard library only.
 """
 from __future__ import annotations
 
 import copy
 import json
 
-# Limits the runtime enforces but the Claude API does not accept in a schema, so they are removed
-# from the copy sent to the model (api_schema) and checked here instead.
+# Limits the runtime applies but the Claude API does not accept in a schema, so they are removed
+# from the copy sent to the model (api_schema) and applied here instead (fit, check).
 API_UNSUPPORTED = ("maxLength", "minLength", "maxItems", "minItems")
 
 
@@ -128,16 +130,46 @@ def empty(schema: dict):
     return 0 if t == "integer" else ""
 
 
-def parse(text: str, schema: dict) -> tuple[object, list[str]]:
-    """The reply as JSON and its problems. Tolerates a ```json fence around the object."""
+def fit(value, schema: dict, path: str = "$") -> tuple[object, list[str]]:
+    """`value` cut down to the format's limits, and what was cut. Never adds or converts anything,
+    so check() still reports a wrong shape."""
+    t = schema.get("type")
+    changes: list[str] = []
+    if t == "string" and isinstance(value, str) and len(value) > schema.get("maxLength", len(value)):
+        changes.append(f"{path}: cut from {len(value)} to {schema['maxLength']} characters")
+        value = value[:schema["maxLength"]]
+    elif t == "array" and isinstance(value, list):
+        if len(value) > schema.get("maxItems", len(value)):
+            changes.append(f"{path}: cut from {len(value)} to {schema['maxItems']} items")
+            value = value[:schema["maxItems"]]
+        fitted = [fit(item, schema["items"], f"{path}[{i}]") for i, item in enumerate(value)]
+        value = [v for v, _ in fitted]
+        changes += [c for _, cs in fitted for c in cs]
+    elif t == "object" and isinstance(value, dict):
+        props = schema.get("properties", {})
+        if schema.get("additionalProperties") is False:
+            changes += [f"{path}: dropped field {k}" for k in value if k not in props]
+            value = {k: v for k, v in value.items() if k in props}
+        out = {}
+        for k, v in value.items():
+            out[k], cut = fit(v, props[k], f"{path}.{k}") if k in props else (v, [])
+            changes += cut
+        value = out
+    return value, changes
+
+
+def parse(text: str, schema: dict) -> tuple[object, list[str], list[str]]:
+    """The reply as JSON fitted to the format, the problems that remain, and what was cut.
+    Tolerates a ```json fence around the object."""
     body = text.strip()
     if body.startswith("```"):
         body = body.split("\n", 1)[-1].rsplit("```", 1)[0]
     try:
         value = json.loads(body)
     except json.JSONDecodeError as e:
-        return None, [f"not JSON ({e.msg})"]
-    return value, check(value, schema)
+        return None, [f"not JSON ({e.msg})"], []
+    value, changes = fit(value, schema)
+    return value, check(value, schema), changes
 
 
 def render_report(report: dict) -> str:
