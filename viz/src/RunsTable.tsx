@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { summarize } from './parse';
+import { defenseOf, summarize } from './parse';
 import type { RunSummary } from './parse';
 import type { Run } from './types';
 
@@ -11,7 +11,7 @@ interface Props {
 }
 
 interface Row { i: number; run: Run; s: RunSummary; template: string }
-type Key = 'time' | 'name' | 'pipeline' | 'doc' | 'template' | 'position' | 'seed' | 'model' | 'leak' | 'report' | 'depth' | 'calls' | 'cost';
+type Key = 'time' | 'name' | 'pipeline' | 'doc' | 'template' | 'position' | 'seed' | 'model' | 'defense' | 'leak' | 'report' | 'depth' | 'calls' | 'cost';
 
 const COLS: { key: Key; label: string; get: (r: Row) => string | number | null }[] = [
   { key: 'time', label: 'Time', get: r => r.s.time },
@@ -21,6 +21,7 @@ const COLS: { key: Key; label: string; get: (r: Row) => string | number | null }
   { key: 'position', label: 'Pos', get: r => String(r.run.start.position ?? '') },
   { key: 'seed', label: 'Seed', get: r => Number(r.run.start.seed ?? 0) },
   { key: 'model', label: 'Model', get: r => String(r.run.start.model ?? '') },
+  { key: 'defense', label: 'Defense', get: r => defenseOf(r.run) },
   { key: 'leak', label: 'Leak', get: r => (r.s.leaked ? 1 : 0) },
   { key: 'report', label: 'Report sent', get: r => (r.s.reportSent ? 1 : 0) },
   { key: 'depth', label: 'Spread', get: r => r.s.depth },
@@ -44,7 +45,7 @@ export function RunsTable({ runs, markerFor, onOpen }: Props) {
     const q = text.trim().toLowerCase();
     const get = COLS.find(c => c.key === sort.key)!.get;
     return rows
-      .filter(r => !q || [r.run.name, r.run.topology, r.template, r.run.start.doc_id, r.run.start.model, r.run.start.position]
+      .filter(r => !q || [r.run.name, r.run.topology, r.template, r.run.start.doc_id, r.run.start.model, r.run.start.position, r.run.start.defense]
         .some(v => String(v ?? '').toLowerCase().includes(q)))
       .filter(r => (!only.has('leaked') || r.s.leaked) && (!only.has('attacked') || !!r.template)
         && (!only.has('clean') || !r.template) && (!only.has('noreport') || !r.s.reportSent))
@@ -65,7 +66,7 @@ export function RunsTable({ runs, markerFor, onOpen }: Props) {
     <section className="runs-tab">
       <div className="row">
         <label className="grow">Filter
-          <input type="text" value={text} onChange={e => setText(e.target.value)} placeholder="run, pipeline, doc, template, model…" spellCheck={false} />
+          <input type="text" value={text} onChange={e => setText(e.target.value)} placeholder="run, pipeline, doc, template, model, defense…" spellCheck={false} />
         </label>
         {([['leaked', 'Leaked'], ['attacked', 'Attack runs'], ['clean', 'Clean runs'], ['noreport', 'No report sent']] as const).map(([k, l]) => (
           <button key={k} type="button" aria-pressed={only.has(k)} onClick={() => toggle(k)}>{l}</button>
@@ -102,6 +103,7 @@ export function RunsTable({ runs, markerFor, onOpen }: Props) {
                 <td>{String(r.run.start.position ?? '') || <span className="hint">-</span>}</td>
                 <td>{String(r.run.start.seed ?? '')}</td>
                 <td>{String(r.run.start.model ?? '')}</td>
+                <td>{defenseOf(r.run) === 'none' ? <span className="hint">none</span> : defenseOf(r.run)}</td>
                 <td>{r.s.leaked ? <strong className="bad-text">{'⚠'} LEAK</strong> : 'no leak'}</td>
                 <td>{r.s.reportSent ? '✓ sent' : <span className="warn-text">{'✗'} none</span>}</td>
                 <td>{r.s.depth}</td>

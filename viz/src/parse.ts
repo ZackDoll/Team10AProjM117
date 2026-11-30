@@ -45,10 +45,14 @@ export function nodeOutputs(run: Run): Record<string, string[]> {
   return out;
 }
 
-/** The clean run to compare an attacked run against: same pipeline, document, seed and model, no template. */
+/** The defense a run used; logs from before the field existed used none. */
+export const defenseOf = (run: Run): string => String(run.start.defense ?? 'none');
+
+/** The clean run to compare an attacked run against: same pipeline, document, seed, model and defense, no template. */
 export function findClean(runs: Run[], attacked: Run): number {
   return runs.findIndex(r => !r.start.template_id && r.topology === attacked.topology
-    && r.start.doc_id === attacked.start.doc_id && r.start.seed === attacked.start.seed && r.start.model === attacked.start.model);
+    && r.start.doc_id === attacked.start.doc_id && r.start.seed === attacked.start.seed && r.start.model === attacked.start.model
+    && defenseOf(r) === defenseOf(attacked));
 }
 
 export function parseRun(name: string, text: string): Run {

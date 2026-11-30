@@ -23,6 +23,9 @@ def test_refresh_handles_add_replace_delete_and_bad_input(tmp_path):
     assert text.startswith("My introduction\n")
     assert text.endswith("My case study\n")
     assert not refresh(transcripts, report)
+    # a defended rerun must not change the baseline totals
+    (transcripts / "second__tagging.md").write_bytes(second.read_bytes())
+    assert not refresh(transcripts, report)
 
     first.unlink()
     second.write_text("partial transcript")

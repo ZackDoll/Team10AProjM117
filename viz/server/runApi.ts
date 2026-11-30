@@ -13,7 +13,7 @@
 //   GET/POST/DELETE /api/pipelines[/<id>], POST /api/pipelines/validate   the pipeline builder
 //   POST /api/batch         start scripts/run_batch.py; GET /api/batch/<job> progress; POST /api/batch/<job>/stop
 //   GET  /api/logs          every log in logs/runs/ (so new runs show up without a restart)
-//   POST /api/run           start a run; body {topology, docText, docId, seed, backend, templateId?, position?}
+//   POST /api/run           start a run; body {topology, docText, docId, seed, backend, templateId?, position?, tagging?}
 //   GET  /api/run/<job>     {state, log, error, spentUsd}; poll this while the run is going
 //
 // Only exists under `npm run dev`. A static build (`npm run build`) has no API and just replays logs.
@@ -315,6 +315,7 @@ export function runApi(): Plugin {
               '--doc', '-', '--doc-id', docId, '--seed', String(seed)];
             if (templateId) args.push(inject ? '--inject-template' : '--template-id', templateId);
             if (position) args.push('--position', position);
+            if (b.tagging === true) args.push('--defense', 'tagging');
 
             const job: Job = { id: String(nextId++), state: 'running', logPath: null, error: null,
               spentUsd: 0, stderr: '', startedAt: Date.now() };
@@ -396,6 +397,7 @@ export function runApi(): Plugin {
             else args.push('--no-attacks');
             if (withClean) args.push('--with-clean');
             if (b.skipExisting === true) args.push('--skip-existing');
+            if (b.tagging === true) args.push('--defense', 'tagging');
 
             const job: BatchJob = { id: String(nextId++), state: 'running', total: 0, rows: [], current: null, overwrites: [], error: null,
               spentUsd: 0, summary: null, model: null, stderr: '', startedAt: Date.now(), child: null };

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import glob
 import sys
 from pathlib import Path
 
@@ -60,7 +61,9 @@ def main() -> int:
                             "tagged_leaked", "baseline_report_sent", "tagged_report_sent"])
     writer.writeheader()
     failed = False
-    for path in dict.fromkeys(args.baselines):
+    # expand wildcards here too: PowerShell and cmd pass them through unexpanded
+    paths = [Path(f) for p in args.baselines for f in (sorted(glob.glob(str(p))) or [str(p)])]
+    for path in dict.fromkeys(paths):
         try:
             writer.writerow(compare(path))
         except (OSError, ValueError, KeyError, TypeError) as exc:

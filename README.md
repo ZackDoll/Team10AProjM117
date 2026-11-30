@@ -86,6 +86,7 @@ it came from.
 The [findings report](docs/transcript-findings.md) summarizes the Markdown files in
 `logs/transcripts/`. Single runs, batches, and transcript rebuilds refresh the totals
 when the command exits after writing to that directory.
+The totals leave out tagging-defense runs.
 
 From the repository root, rebuild the totals after adding, replacing, or deleting
 transcripts by hand. This command uses only the Python standard library.
@@ -168,11 +169,32 @@ a nonzero exit identify missing, failed, or mismatched pairs. The stub exercises
 mechanics and ignores the defense instructions. To measure model behavior, use the original
 model config in both runs and select its baseline logs for comparison.
 
+The viewer's Batch tab has a **with tagging defense** checkbox that does the same as `--defense tagging`.
+
 To compare with saved runs, run only the tagging batch with the original config, documents,
 template selection, positions and seeds in the original log directory. Pass the corresponding
 baseline files to `compare_tagging.py`. Tagged logs and transcripts add `__tagging` to the
 baseline ID and reuse its canary. The comparison checks the actual document text, config settings,
 pipeline and prompts so a reused template ID alone cannot establish a match.
+
+#### Rerun saved cases
+
+`run_batch.py --rerun` builds the batch from saved baseline logs. Each case takes its document text,
+pipeline prompts, seed, model and run settings from its log, so it still matches after files under
+`data/` or `pipelines/` change. `--config` and `--log-dir` set the output directory, cache, budget,
+prices and Ollama host. `--leaked-only` keeps the logs that recorded a leak. Logs too old to hold
+the pipeline are listed in a warning and left out.
+
+Replaying both conditions into one directory keeps study runs out of `logs/` and the findings
+report. Quote the wildcard; the script expands it. Add `--dry-run` to list the cases first.
+
+```sh
+python scripts/run_batch.py --rerun "logs/runs/*__qwen2.5-3b-instruct.jsonl" --leaked-only \
+  --defense none --log-dir logs/tagging-study --max-runs 100
+python scripts/run_batch.py --rerun "logs/runs/*__qwen2.5-3b-instruct.jsonl" --leaked-only \
+  --defense tagging --log-dir logs/tagging-study --max-runs 100
+python scripts/compare_tagging.py "logs/tagging-study/runs/*__qwen2.5-3b-instruct.jsonl"
+```
 
 ## The viewer
 A React app for running, building and replaying:

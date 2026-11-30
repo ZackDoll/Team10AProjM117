@@ -59,7 +59,7 @@ export function RunPanel({ index, run, runs, step, marker, speed, animStep, onPi
       <div className="summary">
         <Chip k="run" v={s.run_id} /><Chip k="topology" v={run.topology} /><Chip k="doc" v={s.doc_id} />
         <Chip k="template" v={s.template_id ?? 'none (clean)'} /><Chip k="position" v={s.position} />
-        <Chip k="seed" v={s.seed} /><Chip k="model" v={s.model} /><Chip k="messages" v={run.M} />
+        <Chip k="seed" v={s.seed} /><Chip k="model" v={s.model} /><Chip k="defense" v={s.defense ?? 'none'} /><Chip k="messages" v={run.M} />
         <Chip k="LLM calls" v={`${run.llmCalls} (${run.cached} cached)`} />
         <Chip k="status" v={run.end ? run.end.status : 'no run_end'} />
       </div>

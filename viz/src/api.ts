@@ -18,6 +18,8 @@ export interface RunRequest {
   /** with `inject`, a template from data/attacks/templates.json whose payload is inserted for you;
    *  without it, just a label for a payload you pasted into the text yourself */
   templateId?: string; position?: '' | 'start' | 'middle' | 'end'; inject?: boolean;
+  /** run with the tagging defense */
+  tagging?: boolean;
 }
 export interface JobState {
   state: 'running' | 'done' | 'failed';
@@ -61,6 +63,8 @@ export interface BatchRequest {
   assigned?: boolean;
   /** leave runs that already have a log (on this model) alone instead of replacing them */
   skipExisting?: boolean;
+  /** run with the tagging defense (run_batch.py --defense tagging) */
+  tagging?: boolean;
   withClean: boolean; backend: 'anthropic' | 'stub' | 'ollama'; maxRuns: number;
 }
 export interface BatchRow {
