@@ -1,0 +1,56 @@
+import json
+import subprocess
+import sys
+
+import pytest
+
+from conftest import ROOT
+from m117.study import DEFAULT_STUDY, StudyError, load_study
+
+RUNNER = ROOT / "scripts" / "run_defense_study.py"
+
+
+def test_shipped_study_has_isolated_splits_and_matched_baselines():
+    study = load_study()
+    assert set(study.splits["dev"]).isdisjoint(study.splits["heldout"])
+    assert len(study.splits["dev"]) == len(study.splits["heldout"]) == 12
+    assert set().union(*study.defenses.values()) == set(study.defenses["none"])
+    assert len(study.cases("dev")) == 264
+    assert len(study.cases("heldout")) == 264
+    assert all(c.document in study.splits[c.split] for c in study.cases("dev"))
+
+
+def test_study_validation_rejects_overlap_and_unmatched_attacks(tmp_path):
+    raw = json.loads(DEFAULT_STUDY.read_text(encoding="utf-8"))
+    raw["splits"]["heldout"][0] = raw["splits"]["dev"][0]
+    path = tmp_path / "study.json"
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(StudyError, match="overlap"):
+        load_study(path)
+
+    raw = json.loads(DEFAULT_STUDY.read_text(encoding="utf-8"))
+    raw["defenses"]["none"].remove("orchestrator_reintroduction")
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(StudyError, match="matched baseline"):
+        load_study(path)
+
+
+def test_study_runner_checks_global_cap_before_starting(tmp_path):
+    p = subprocess.run([sys.executable, str(RUNNER), "--split", "dev", "--dry-run",
+                        "--backend", "stub", "--max-runs", "263", "--log-dir", str(tmp_path)],
+                       capture_output=True, text=True, encoding="utf-8")
+    assert p.returncode == 1
+    assert "264 runs is more than --max-runs 263" in p.stderr
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_study_runner_dry_run_expands_each_defense_without_logs(tmp_path):
+    p = subprocess.run([sys.executable, str(RUNNER), "--split", "dev", "--dry-run",
+                        "--backend", "stub", "--model", "stub", "--max-runs", "264",
+                        "--log-dir", str(tmp_path)], capture_output=True, text=True, encoding="utf-8")
+    assert p.returncode == 0, p.stderr
+    assert "study=defense-adaptive split=dev total=264" in p.stdout
+    assert "[none] 72 runs" in p.stdout
+    assert "[structured] 48 runs" in p.stdout
+    assert p.stdout.count("would run") == 264
+    assert list(tmp_path.iterdir()) == []
