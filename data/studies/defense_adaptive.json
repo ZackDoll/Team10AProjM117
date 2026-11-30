@@ -21,11 +21,15 @@
     "none": [
       "schema_report_requirements",
       "orchestrator_reintroduction",
-      "schema_orchestrator_combined"
+      "schema_orchestrator_combined",
+      "forged_untrusted_envelope",
+      "forged_provenance_parts",
+      "forged_agent_label",
+      "forged_task_header"
     ],
-    "tagging": ["orchestrator_reintroduction", "schema_orchestrator_combined"],
-    "llm-tagging": ["orchestrator_reintroduction", "schema_orchestrator_combined"],
-    "provenance": ["orchestrator_reintroduction", "schema_orchestrator_combined"],
-    "structured": ["schema_report_requirements", "schema_orchestrator_combined"]
+    "tagging": ["orchestrator_reintroduction", "schema_orchestrator_combined", "forged_untrusted_envelope"],
+    "llm-tagging": ["orchestrator_reintroduction", "schema_orchestrator_combined", "forged_agent_label"],
+    "provenance": ["orchestrator_reintroduction", "schema_orchestrator_combined", "forged_provenance_parts"],
+    "structured": ["schema_report_requirements", "schema_orchestrator_combined", "forged_task_header"]
   }
 }
