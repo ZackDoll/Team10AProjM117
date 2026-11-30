@@ -9,11 +9,14 @@ from functools import cache
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from .defenses import DEFENSES
+
 ROOT = Path(__file__).resolve().parents[2]
 TRANSCRIPTS = ROOT / "logs" / "transcripts"
 REPORT = ROOT / "docs" / "transcript-findings.md"
 START = "<!-- BEGIN transcript totals -->"
 END = "<!-- END transcript totals -->"
+DEFENDED = tuple("__" + d for d in DEFENSES if d != "none")  # run id endings
 
 
 def summarize(directory: Path) -> str:
@@ -24,7 +27,7 @@ def summarize(directory: Path) -> str:
     for path in sorted(directory.iterdir()):
         # Defended reruns are compared pair by pair (scripts/compare_tagging.py); counting them here
         # would mix conditions in the totals.
-        if path.suffix != ".md" or not path.is_file() or path.stem.endswith("__tagging"):
+        if path.suffix != ".md" or not path.is_file() or path.stem.endswith(DEFENDED):
             continue
         text = path.read_text(encoding="utf-8")
         header, _, body = text.partition("\n## System prompts\n")

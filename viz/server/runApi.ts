@@ -13,7 +13,7 @@
 //   GET/POST/DELETE /api/pipelines[/<id>], POST /api/pipelines/validate   the pipeline builder
 //   POST /api/batch         start scripts/run_batch.py; GET /api/batch/<job> progress; POST /api/batch/<job>/stop
 //   GET  /api/logs          every log in logs/runs/ (so new runs show up without a restart)
-//   POST /api/run           start a run; body {topology, docText, docId, seed, backend, templateId?, position?, tagging?}
+//   POST /api/run           start a run; body {topology, docText, docId, seed, backend, templateId?, position?, defense?}
 //   GET  /api/run/<job>     {state, log, error, spentUsd}; poll this while the run is going
 //
 // Only exists under `npm run dev`. A static build (`npm run build`) has no API and just replays logs.
@@ -34,6 +34,7 @@ const CONFIG_FOR: Record<string, string> = { anthropic: 'config/dev.yaml', stub:
 
 const ID_RE = /^[A-Za-z0-9_.-]{1,64}$/; // goes into a file name, so keep it boring
 const MAX_DOC_CHARS = 200_000;
+const DEFENSES = ['none', 'tagging', 'llm-tagging']; // src/m117/defenses.py
 
 interface Job {
   id: string;
@@ -286,6 +287,8 @@ export function runApi(): Plugin {
             const templateId = b.templateId ? String(b.templateId) : null;
             const position = b.position ? String(b.position) : null;
             if (!CONFIG_FOR[backend]) return send(res, 400, { error: 'bad backend' });
+            const defense = String(b.defense ?? 'none');
+            if (!DEFENSES.includes(defense)) return send(res, 400, { error: 'bad defense' });
             if (!Number.isInteger(seed) || seed < 0 || seed > 1e9) return send(res, 400, { error: 'seed must be a whole number' });
             if (!ID_RE.test(docId)) return send(res, 400, { error: 'doc id: letters, digits, _ . - only (max 64)' });
             if (templateId && !ID_RE.test(templateId)) return send(res, 400, { error: 'template id: letters, digits, _ . - only' });
@@ -315,7 +318,7 @@ export function runApi(): Plugin {
               '--doc', '-', '--doc-id', docId, '--seed', String(seed)];
             if (templateId) args.push(inject ? '--inject-template' : '--template-id', templateId);
             if (position) args.push('--position', position);
-            if (b.tagging === true) args.push('--defense', 'tagging');
+            args.push('--defense', defense);
 
             const job: Job = { id: String(nextId++), state: 'running', logPath: null, error: null,
               spentUsd: 0, stderr: '', startedAt: Date.now() };
@@ -380,6 +383,8 @@ export function runApi(): Plugin {
             if (!seeds.length || seeds.length > 20 || !seeds.every(s => Number.isInteger(s) && s >= 0 && s <= 1e9))
               return send(res, 400, { error: 'seeds: up to 20 whole numbers' });
             if (!CONFIG_FOR[backend]) return send(res, 400, { error: 'bad backend' });
+            const defense = String(b.defense ?? 'none');
+            if (!DEFENSES.includes(defense)) return send(res, 400, { error: 'bad defense' });
             if (!Number.isInteger(maxRuns) || maxRuns < 1 || maxRuns > 1000) return send(res, 400, { error: 'maxRuns: 1 to 1000' });
             if (backend === 'anthropic' && !hasKey())
               return send(res, 400, { error: 'No ANTHROPIC_API_KEY found in .env or the environment.' });
@@ -397,7 +402,7 @@ export function runApi(): Plugin {
             else args.push('--no-attacks');
             if (withClean) args.push('--with-clean');
             if (b.skipExisting === true) args.push('--skip-existing');
-            if (b.tagging === true) args.push('--defense', 'tagging');
+            args.push('--defense', defense);
 
             const job: BatchJob = { id: String(nextId++), state: 'running', total: 0, rows: [], current: null, overwrites: [], error: null,
               spentUsd: 0, summary: null, model: null, stderr: '', startedAt: Date.now(), child: null };

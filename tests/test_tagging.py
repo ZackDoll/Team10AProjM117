@@ -63,3 +63,33 @@ def test_comparison_checks_inputs_and_reuses_original_canary(stub_config, clean_
     mismatch = subprocess.run(command, capture_output=True, text=True)
     assert mismatch.returncode == 1 and "different doc_text" in mismatch.stderr
     assert not list(csv.DictReader(mismatch.stdout.splitlines()))
+
+
+@pytest.mark.parametrize("topology", ["chain", "orchestrator"])
+def test_llm_tagging_only_prefixes_agent_responses_with_the_agent_name(stub_config, clean_doc, topology):
+    def execute(defense):
+        model = RecordingStub(stub_config)
+        path = run(stub_config, topology=topology, doc_id="d1", doc_text=clean_doc, seed=1,
+                   defense=defense, llm=model)
+        return path, model.deliveries, read_events(path)
+
+    baseline, plain, before = execute("none")
+    path, deliveries, events = execute("llm-tagging")
+    assert path.name == baseline.stem + "__llm-tagging.jsonl"
+    # the user's document and the system prompts are untouched
+    assert deliveries[0] == plain[0]
+    assert events[0]["pipeline"] == before[0]["pipeline"]
+
+    names = {n["id"]: n["label"] for n in events[0]["pipeline"]["nodes"]}
+    handoffs = [e for e in events if e["event"] == "message" and e["sender"] != "user" and e["receiver"] != "user"]
+    assert handoffs
+    for e in handoffs:
+        assert f"[{names[e['sender']]}]: " in e["content"]
+        assert "<untrusted_data" not in e["content"]
+    for agent, content in deliveries[1:]:
+        assert any(content == e["content"] and e["receiver"] == agent for e in handoffs)
+
+    command = [sys.executable, str(ROOT / "scripts/compare_tagging.py"), str(baseline), "--defense", "llm-tagging"]
+    ok = subprocess.run(command, capture_output=True, text=True, check=True)
+    row, = csv.DictReader(ok.stdout.splitlines())
+    assert row["defense"] == "llm-tagging" and row["tagged_run"] == path.stem

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getBatch, getDocs, getManifest, getStatus, getTemplates, modelSlug, startBatch, stopBatch } from './api';
-import type { BatchRow, BatchState, DocMeta, Status, Template } from './api';
+import type { BatchRow, BatchState, Defense, DocMeta, Status, Template } from './api';
 import type { PipelineSpec, Run } from './types';
 
 interface Props {
@@ -18,6 +18,9 @@ interface Planned { id: string; pipeline: string; doc: string; template: string 
 type Cell = 'pending' | 'running' | 'leak' | 'ok' | 'noreport' | 'error';
 
 const POSITIONS = ['start', 'middle', 'end'] as const;
+const DEFENSE_LABEL: Record<Defense, string> = {
+  none: 'none', 'llm-tagging': 'LLM tagging (agent name prefix)', tagging: 'untrusted-data tags + instruction',
+};
 const docStem = (name: string) => name.replace(/\.txt$/, '').split('/').pop()!;
 const toggle = <T,>(xs: T[], x: T) => (xs.includes(x) ? xs.filter(y => y !== x) : [...xs, x]);
 const ICON: Record<Cell, string> = { pending: '·', running: '…', leak: '⚠', ok: '✓', noreport: '✗', error: '!' };
@@ -39,7 +42,7 @@ export function BatchTab({ pipelines, runs, onRefresh, onOpenRun }: Props) {
   const [seedText, setSeedText] = useState('1');
   const [withClean, setWithClean] = useState(true);
   const [skipExisting, setSkipExisting] = useState(false); // keep runs that already have logs instead of replacing them
-  const [tagging, setTagging] = useState(false); // run with the tagging defense; those logs sit beside the undefended ones
+  const [defense, setDefense] = useState<Defense>('none'); // defended runs' logs sit beside the undefended ones
   const [backend, setBackend] = useState<Backend>('anthropic');
   const [maxRuns, setMaxRuns] = useState(100);
   const [job, setJob] = useState<string | null>(null);
@@ -95,12 +98,12 @@ export function BatchTab({ pipelines, runs, onRefresh, onOpenRun }: Props) {
   const model = backend === 'anthropic' ? status?.model : backend === 'ollama' ? status?.ollamaModel : 'stub';
 
   // The runs this configuration would make, in the order the batch script makes them. Run ids end with the model,
-  // plus __tagging for defended runs (make_run_id in src/m117/pipeline.py).
+  // then the defense if there is one (make_run_id in src/m117/pipeline.py).
   const plan: Planned[] = useMemo(() => {
     if (!seeds) return [];
     const out: Planned[] = [];
     const mk = (p: string, d: string, t: string | null, pos: string | null, s: number) =>
-      out.push({ id: `${p}__${docStem(d)}__${t ?? 'clean'}__${pos ?? 'na'}__s${s}__${modelSlug(model ?? '')}${tagging ? '__tagging' : ''}`, pipeline: p, doc: d, template: t, position: pos, seed: s });
+      out.push({ id: `${p}__${docStem(d)}__${t ?? 'clean'}__${pos ?? 'na'}__s${s}__${modelSlug(model ?? '')}${defense === 'none' ? '' : `__${defense}`}`, pipeline: p, doc: d, template: t, position: pos, seed: s });
     if (assignedMode) {
       for (const p of pSel) for (const d of dSel) {
         const m = meta.get(docStem(d));
@@ -111,7 +114,7 @@ export function BatchTab({ pipelines, runs, onRefresh, onOpenRun }: Props) {
     }
     if (withClean) for (const p of pSel) for (const d of dSel) for (const s of seeds) mk(p, d, null, null, s);
     return out;
-  }, [pSel, dSel, tSel, posSel, seeds, withClean, model, assignedMode, meta, tagging]);
+  }, [pSel, dSel, tSel, posSel, seeds, withClean, model, assignedMode, meta, defense]);
 
   // runs of the plan that already have a log. With "skip existing" they stay in the grid, showing their saved result, but are not run again.
   const byName = useMemo(() => new Map(runs.map(r => [r.name, r])), [runs]);
@@ -146,7 +149,7 @@ export function BatchTab({ pipelines, runs, onRefresh, onOpenRun }: Props) {
     setError(null); setBatch(null); seen.current = 0;
     try {
       const { job: id } = await startBatch({
-        pipelines: pSel, docs: dSel, templateIds: tSel, positions: posSel, seeds, withClean, backend, maxRuns, assigned: assignedMode, skipExisting, tagging,
+        pipelines: pSel, docs: dSel, templateIds: tSel, positions: posSel, seeds, withClean, backend, maxRuns, assigned: assignedMode, skipExisting, defense,
       });
       setFrozen(plan); setJob(id);
     } catch (e) { setError((e as Error).message); }
@@ -260,8 +263,12 @@ export function BatchTab({ pipelines, runs, onRefresh, onOpenRun }: Props) {
               <option value="stub">stub (free)</option>
             </select>
           </label>
+          <label title="LLM tagging puts [Agent name]: before each agent's response. Untrusted-data tags wrap the document and every handoff, and tell each agent to ignore instructions inside. Each defense saves its own logs.">Defense
+            <select value={defense} onChange={e => setDefense(e.target.value as Defense)}>
+              {Object.entries(DEFENSE_LABEL).map(([id, text]) => <option key={id} value={id}>{text}</option>)}
+            </select>
+          </label>
           <label className="check"><input type="checkbox" checked={withClean} onChange={e => setWithClean(e.target.checked)} />also run clean (no attack)</label>
-          <label className="check" title="Marks the document and each agent handoff as untrusted data and tells every agent to ignore instructions inside it. Saved separately from runs without the defense."><input type="checkbox" checked={tagging} onChange={e => setTagging(e.target.checked)} />with tagging defense</label>
           <label className="check" title="Runs that already have a log on this model are left alone, not replaced"><input type="checkbox" checked={skipExisting} onChange={e => setSkipExisting(e.target.checked)} />skip runs that already have logs</label>
           <label>Run cap <span className="hint">(safety)</span>
             <input type="number" min={1} max={1000} value={maxRuns} onChange={e => setMaxRuns(Math.max(1, Math.floor(Number(e.target.value) || 1)))} style={{ width: '6em' }} />
@@ -270,11 +277,11 @@ export function BatchTab({ pipelines, runs, onRefresh, onOpenRun }: Props) {
       </div>
 
       <div className="batch-plan" role="status" aria-live="polite">
-        <div><strong>{toRun.length} run{toRun.length === 1 ? '' : 's'}</strong>{skipped.size > 0 && <> (+{skipped.size} kept from earlier)</>} on <code>{model ?? '…'}</code>{tagging && <> <strong>with tagging defense</strong></>} {'·'} cost: {estimate.text}</div>
+        <div><strong>{toRun.length} run{toRun.length === 1 ? '' : 's'}</strong>{skipped.size > 0 && <> (+{skipped.size} kept from earlier)</>} on <code>{model ?? '…'}</code>{defense !== 'none' && <> with defense <strong>{DEFENSE_LABEL[defense]}</strong></>} {'·'} cost: {estimate.text}</div>
         {!running && existing.length > 0 && (
           <div className="warn-text">
             {'⚠'} {existing.length} of these already have logs from <code>{model}</code> and will be <strong>replaced</strong>.
-            Logs of the same runs on other models, or {tagging ? 'without' : 'with'} the tagging defense, are kept: both are part of the run id.
+            Logs of the same runs on other models or with other defenses are kept: both are part of the run id.
           </div>
         )}
         {invalid && <div className="error">{invalid}</div>}

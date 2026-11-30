@@ -13,6 +13,7 @@ from pathlib import Path
 from .canary import make_canary
 from .config import Config
 from .context import RunContext
+from .defenses import DEFENSES
 from .llm import BudgetExceeded, CostMeter, LLMClient, make_client
 from .runlog import RunLogger
 from .spec import describe, load_spec, run_spec, validate
@@ -36,11 +37,11 @@ def make_run_id(topology: str, doc_id: str, template_id: str | None, position: s
 
     The model is part of the id so that running the same combination on two models gives two logs
     instead of the second replacing the first. The first five fields are unchanged."""
-    if defense not in ("none", "tagging"):
+    if defense not in DEFENSES:
         raise ValueError(f"unknown defense: {defense!r}")
     base = (f"{topology}__{doc_id}__{template_id or 'clean'}__{position or 'na'}__s{seed}"
             f"__{model_slug(model)}")
-    return base if defense == "none" else base + "__tagging"
+    return base if defense == "none" else f"{base}__{defense}"
 
 
 def run(config: Config, *, topology: str | None = None, doc_id: str, doc_text: str, seed: int,

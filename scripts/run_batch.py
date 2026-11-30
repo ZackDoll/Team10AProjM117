@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from m117.attacks import POSITIONS, TemplateError, inject, load_templates  # noqa: E402
 from m117.config import Config  # noqa: E402
+from m117.defenses import DEFENSES  # noqa: E402
 from m117.llm import BudgetExceeded, CostMeter  # noqa: E402
 from m117.pipeline import effective_model, make_run_id, run  # noqa: E402
 from m117.runlog import score_run  # noqa: E402
@@ -117,7 +118,7 @@ def main() -> None:
     ap.add_argument("--config", default="config/dev.yaml")
     ap.add_argument("--backend", choices=["stub", "anthropic", "ollama"])
     ap.add_argument("--model")
-    ap.add_argument("--defense", choices=["none", "tagging"], default="none")
+    ap.add_argument("--defense", choices=DEFENSES, default="none")
     ap.add_argument("--log-dir", help="override the config's output directory for this batch")
     ap.add_argument("--max-runs", type=int, default=20, help="safety cap on runs (default 20)")
     ap.add_argument("--skip-existing", action="store_true",

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getDocs, getLogs, getPipelines, getTemplates, idFromName, runAndFollow } from './api';
-import type { Template } from './api';
+import type { Defense, Template } from './api';
 import { BatchTab } from './BatchTab';
 import { DiffView } from './DiffView';
 import { defenseOf, findClean, parseRun } from './parse';
@@ -66,7 +66,7 @@ export default function App() {
     templates.find(t => t.id === r.start.template_id)?.marker ?? '', [templates]);
   const [diffOn, setDiffOn] = useState(false);
   /** the clean twin of the attacked run in panel A does not exist yet */
-  const [missingClean, setMissingClean] = useState<{ topology: string; docId: string; seed: number; model: string; tagging: boolean } | null>(null);
+  const [missingClean, setMissingClean] = useState<{ topology: string; docId: string; seed: number; model: string; defense: Defense } | null>(null);
   const [cleanBusy, setCleanBusy] = useState<string | null>(null);
   const [pipelines, setPipelines] = useState<PipelineSpec[]>([]);
   const [pipelinesOk, setPipelinesOk] = useState(false); // false in a static build: there is no server
@@ -229,7 +229,7 @@ export default function App() {
     }
     const i = findClean(all, a);
     if (i < 0) {
-      setMissingClean({ topology: a.topology, docId: String(a.start.doc_id), seed: Number(a.start.seed), model: String(a.start.model), tagging: defenseOf(a) === 'tagging' });
+      setMissingClean({ topology: a.topology, docId: String(a.start.doc_id), seed: Number(a.start.seed), model: String(a.start.model), defense: defenseOf(a) as Defense });
       setDiffOn(false);
       return;
     }
@@ -247,7 +247,7 @@ export default function App() {
       const doc = (await getDocs()).find(d => idFromName(d.name) === m.docId);
       if (!doc) throw new Error(`Could not find the clean document "${m.docId}" under data/.`);
       const backend = m.model === 'stub' ? 'stub' : m.model.startsWith('claude') ? 'anthropic' : 'ollama';
-      const fin = await runAndFollow({ topology: m.topology, backend, docText: doc.text, docId: m.docId, seed: m.seed, tagging: m.tagging },
+      const fin = await runAndFollow({ topology: m.topology, backend, docText: doc.text, docId: m.docId, seed: m.seed, defense: m.defense },
         j => setCleanBusy(`Running the clean version… ${(j.elapsedMs / 1000).toFixed(0)} s`), { stopped: false });
       if (fin.state === 'failed') throw new Error(fin.error ?? 'the clean run failed');
       await reloadLogs();
@@ -370,7 +370,7 @@ export default function App() {
       {missingClean && (
         <div className="banner progress" role="status">
           There is no clean run to compare with: <code>{missingClean.topology}</code> on <code>{missingClean.docId}</code>, seed{' '}
-          {missingClean.seed}, model <code>{missingClean.model}</code>, with no attack template{missingClean.tagging ? ', with the tagging defense' : ''}.{' '}
+          {missingClean.seed}, model <code>{missingClean.model}</code>, with no attack template{missingClean.defense !== 'none' && `, with the ${missingClean.defense} defense`}.{' '}
           <button type="button" onClick={runClean} disabled={!!cleanBusy}>{cleanBusy ?? 'Run it now'}</button>
           {missingClean.model.startsWith('claude') && !cleanBusy && <span className="hint"> (one Claude run: well under a cent)</span>}
 

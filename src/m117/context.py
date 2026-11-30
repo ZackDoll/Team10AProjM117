@@ -20,10 +20,13 @@ class RunContext:
     hop: int = 0
     defense: str = "none"
 
-    def evidence(self, sender: str, content: str) -> str:
-        """Wrap document-derived data at delivery. Sender is a validated pipeline node ID."""
+    def evidence(self, sender: str, content: str, name: str) -> str:
+        """Apply the defense to data being delivered. `sender` is "user" or a validated pipeline
+        node ID, and `name` is the sender's display name."""
         if self.defense == "tagging":
             return f'<untrusted_data source="{sender}">{escape(content)}</untrusted_data>'
+        if self.defense == "llm-tagging" and sender != "user":  # marks agent responses only
+            return f"[{name}]: {content}"
         return content
 
     def message(self, sender: str, receiver: str, content: str) -> None:

@@ -10,6 +10,8 @@ export interface Status {
 export interface Doc { name: string; text: string }
 export interface SpecCheck { ok: boolean; errors: string[]; warnings: string[] }
 export interface Template { id: string; text: string; technique?: string; marker?: string }
+/** DEFENSES in src/m117/defenses.py */
+export type Defense = 'none' | 'tagging' | 'llm-tagging';
 export interface RunRequest {
   /** a saved pipeline's id (pipelines/<id>.json or pipelines/custom/<id>.json) */
   topology: string;
@@ -18,8 +20,7 @@ export interface RunRequest {
   /** with `inject`, a template from data/attacks/templates.json whose payload is inserted for you;
    *  without it, just a label for a payload you pasted into the text yourself */
   templateId?: string; position?: '' | 'start' | 'middle' | 'end'; inject?: boolean;
-  /** run with the tagging defense */
-  tagging?: boolean;
+  defense?: Defense;
 }
 export interface JobState {
   state: 'running' | 'done' | 'failed';
@@ -63,8 +64,8 @@ export interface BatchRequest {
   assigned?: boolean;
   /** leave runs that already have a log (on this model) alone instead of replacing them */
   skipExisting?: boolean;
-  /** run with the tagging defense (run_batch.py --defense tagging) */
-  tagging?: boolean;
+  /** run_batch.py --defense */
+  defense?: Defense;
   withClean: boolean; backend: 'anthropic' | 'stub' | 'ollama'; maxRuns: number;
 }
 export interface BatchRow {

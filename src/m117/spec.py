@@ -313,17 +313,17 @@ def _build(node: dict, ctx: RunContext):
 def _run_hub(ctx: RunContext, hub_node: dict, hub: Orchestrator, nodes: dict, agents: dict,
              received: str) -> str:
     """hub -> spoke -> hub for each spoke in order, then return the last spoke's reply."""
+    label = lambda x: nodes[x].get("label", x)  # noqa: E731
     sp_ids = hub_node["spokes"]
     to_spoke = hub.turn(ctx, received)
     reply = ""
     for k, sid in enumerate(sp_ids):
-        to_spoke = ctx.evidence(hub_node["id"], to_spoke)
+        to_spoke = ctx.evidence(hub_node["id"], to_spoke, label(hub_node["id"]))
         ctx.message(hub_node["id"], sid, to_spoke)
         reply = agents[sid].step(ctx, to_spoke)
-        evidence = ctx.evidence(sid, reply)
+        evidence = ctx.evidence(sid, reply, label(sid))
         if k < len(sp_ids) - 1:
-            nxt = nodes[sp_ids[k + 1]].get("label", sp_ids[k + 1])
-            back = f"The {nodes[sid].get('label', sid)} returned:\n{evidence}\n\nWrite the message for the {nxt}."
+            back = f"The {label(sid)} returned:\n{evidence}\n\nWrite the message for the {label(sp_ids[k + 1])}."
             ctx.message(sid, hub_node["id"], back)
             to_spoke = hub.turn(ctx, back)
         else:
@@ -344,7 +344,10 @@ def run_spec(ctx: RunContext, spec: dict, doc: str) -> str:
         payloads = []
         for edge in ins:
             src = edge["from"]
-            content = _doc_block(ctx.evidence(src, doc)) if src == "user" else ctx.evidence(src, outputs[src])
+            if src == "user":
+                content = _doc_block(ctx.evidence(src, doc, label(src)))
+            else:
+                content = ctx.evidence(src, outputs[src], label(src))
             payloads.append((src, content))
         joined = payloads[0][1] if len(payloads) == 1 else "\n\n".join(
             f"From {label(src)}:\n{text}" for src, text in payloads)

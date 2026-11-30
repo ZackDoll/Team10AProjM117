@@ -86,7 +86,7 @@ it came from.
 The [findings report](docs/transcript-findings.md) summarizes the Markdown files in
 `logs/transcripts/`. Single runs, batches, and transcript rebuilds refresh the totals
 when the command exits after writing to that directory.
-The totals leave out tagging-defense runs.
+The totals leave out runs that used a defense.
 
 From the repository root, rebuild the totals after adding, replacing, or deleting
 transcripts by hand. This command uses only the Python standard library.
@@ -144,7 +144,19 @@ Run ids are `{pipeline}__{doc}__{template|clean}__{position|na}__s{seed}__{model
 combination on two models gives two logs. Rerunning on the same model replaces its log (the Batch tab warns
 first). Logs from before this change can be renamed with `python scripts/migrate_run_ids.py`.
 
-### Compare the tagging defense with the original setup
+### Compare a tagging defense with the original setup
+
+Both runners take `--defense`:
+
+| Value | What changes |
+|---|---|
+| `none` | Nothing (default). |
+| `llm-tagging` | LLM Tagging from [Lee and Tiwari](https://arxiv.org/abs/2410.07283): `[Agent name]: ` is put before each agent's response when it is passed to another agent. The user's document, the system prompts and the final output are unchanged. |
+| `tagging` | The document and every handoff are wrapped as untrusted data, and each agent is told to ignore instructions inside (below). |
+
+Defended runs add `__llm-tagging` or `__tagging` to the baseline run ID. To compare `llm-tagging`
+runs, follow the steps below with that value and pass `--defense llm-tagging` to
+`compare_tagging.py`.
 
 `--defense tagging` on either runner labels each document and worker handoff as untrusted evidence.
 The runtime escapes tag characters inside the content, identifies its immediate source, and gives
@@ -169,7 +181,7 @@ a nonzero exit identify missing, failed, or mismatched pairs. The stub exercises
 mechanics and ignores the defense instructions. To measure model behavior, use the original
 model config in both runs and select its baseline logs for comparison.
 
-The viewer's Batch tab has a **with tagging defense** checkbox that does the same as `--defense tagging`.
+The viewer's Batch tab has a **Defense** menu with the same three values.
 
 To compare with saved runs, run only the tagging batch with the original config, documents,
 template selection, positions and seeds in the original log directory. Pass the corresponding

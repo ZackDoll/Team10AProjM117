@@ -45,8 +45,8 @@ The summary line gives attack success for what is in view. **A** / **B** open a 
 ### Batch
 Pick pipelines, documents (all / none / short / medium / long of the 100 in `data/docs/`), templates, positions, seeds and a
 backend, and run the whole matrix, or tick **each document's assigned poison** to give every document its own template and
-position from `data/docs/manifest.json`. Tick **with tagging defense** to run the selection with that
-defense; those logs are saved beside the undefended ones, with `__tagging` on the run id. A
+position from `data/docs/manifest.json`. Pick a **Defense** to run the selection with it; those
+logs are saved beside the undefended ones, with the defense on the end of the run id. A
 results grid fills in live: templates down, pipeline × position across, each cell one run coloured and
 labelled LEAK / safe / no report / error, with attack success in the margins. Click a finished cell to
 replay it. It shows the run count and a cost estimate first, caps the number of runs (default 100), warns

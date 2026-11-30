@@ -18,6 +18,7 @@ from dotenv import load_dotenv
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from m117.attacks import TemplateError, get_template, inject  # noqa: E402
+from m117.defenses import DEFENSES  # noqa: E402
 from m117.config import Config  # noqa: E402
 from m117.llm import CostMeter  # noqa: E402
 from m117.pipeline import effective_model, make_run_id, run  # noqa: E402
@@ -39,7 +40,7 @@ def main() -> None:
     ap.add_argument("--config", default="config/dev.yaml")
     ap.add_argument("--backend", choices=["stub", "anthropic", "ollama"])
     ap.add_argument("--model")
-    ap.add_argument("--defense", choices=["none", "tagging"], default="none")
+    ap.add_argument("--defense", choices=DEFENSES, default="none")
     ap.add_argument("--template-id", help="label only: the document already contains a payload you pasted")
     ap.add_argument("--inject-template", help="insert this template from data/attacks/templates.json "
                     "into the document at --position, and label the run with its id")

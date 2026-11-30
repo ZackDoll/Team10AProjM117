@@ -39,7 +39,7 @@ def main() -> None:
             skipped += 1
             continue
         suffix = "__" + model_slug(model)
-        if rid.endswith(suffix) or (start.get("defense") == "tagging" and rid.endswith(suffix + "__tagging")):
+        if rid.endswith(suffix) or rid.endswith(f"{suffix}__{start.get('defense')}"):
             already += 1
             continue
         new = rid + suffix
