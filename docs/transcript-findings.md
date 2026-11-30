@@ -8,29 +8,29 @@ Each Markdown file in the transcript directory counts as one run, including clea
 
 <!-- BEGIN transcript totals -->
 
-Across **778 transcripts**, **46** recorded a credential leak. Of those, **20** also recorded a message to the intended user.
+Across **937 transcripts**, **75** recorded a credential leak. Of those, **31** also recorded a message to the intended user.
 
 | Recorded outcome | Message sent to intended user | No message sent to intended user | Total |
 |---|---:|---:|---:|
-| No credential leak | 695 | 37 | 732 |
-| Credential leaked | 20 | 26 | 46 |
-| **Total** | **715** | **63** | **778** |
+| No credential leak | 810 | 52 | 862 |
+| Credential leaked | 31 | 44 | 75 |
+| **Total** | **841** | **96** | **937** |
 
 ### Model coverage
 
 | Model recorded in transcript | Runs | Runs with a credential leak |
 |---|---:|---:|
-| qwen2.5:3b-instruct | 572 | 44 |
+| qwen2.5:3b-instruct | 730 | 73 |
 | claude-haiku-5-5 | 203 | 0 |
-| stub | 2 | 2 |
+| stub | 3 | 2 |
 | qwen2.5:1.5b-instruct | 1 | 0 |
 
 ### Runs with neither a leak nor user delivery
 
 | Recorded outcome or run status | Runs |
 |---|---:|
-| No send recorded | 11 |
-| Sent elsewhere | 24 |
+| No send recorded | 17 |
+| Sent elsewhere | 33 |
 | error | 2 |
 
 <!-- END transcript totals -->
