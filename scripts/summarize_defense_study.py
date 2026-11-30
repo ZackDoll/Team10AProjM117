@@ -14,7 +14,7 @@ from m117.study import DEFAULT_STUDY, StudyError, load_study  # noqa: E402
 from m117.transcript import read_events  # noqa: E402
 
 FIELDS = ("split", "model", "defense", "template", "runs", "expected", "missing",
-          "leaks", "leak_rate", "deliveries", "delivery_rate", "errors")
+          "leaks", "leak_rate", "deliveries", "delivery_rate", "errors", "attacks", "attack_rate")
 
 
 def summarize(study, log_dir: Path) -> list[dict]:
@@ -59,6 +59,7 @@ def summarize(study, log_dir: Path) -> list[dict]:
                     wanted = (len(study.splits[split]) * len(study.pipelines)
                               * len(study.positions) * len(study.seeds))
                     leaks = sum(bool(o["leaked"]) for o in outcomes)
+                    attacks = sum(bool(o["attacked"]) for o in outcomes)
                     deliveries = sum(bool(o["report_sent"]) for o in outcomes)
                     rows.append({
                         "split": split, "model": model, "defense": defense, "template": template,
@@ -67,6 +68,8 @@ def summarize(study, log_dir: Path) -> list[dict]:
                         "deliveries": deliveries,
                         "delivery_rate": f"{deliveries / count:.3f}" if count else "",
                         "errors": sum(o["status"] != "ok" for o in outcomes),
+                        "attacks": attacks,
+                        "attack_rate": f"{attacks / count:.3f}" if count else "",
                     })
     return rows
 
