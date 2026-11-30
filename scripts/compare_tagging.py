@@ -40,6 +40,9 @@ def compare(path: Path, rerun: str = "tagging") -> dict:
 
     # Older logs can predate the pipeline snapshot. Their prompts cannot be verified.
     # A defense may only add its own text to the end of each system prompt.
+    if a["config"].get("num_ctx") != b["config"].get("num_ctx"):
+        raise ValueError("different config.num_ctx")
+
     nodes = {n["id"]: n for n in b["pipeline"]["nodes"]}
     for node in b["pipeline"]["nodes"]:
         suffix = system_suffix(rerun, node, nodes, len(b["config"]["questions"]))

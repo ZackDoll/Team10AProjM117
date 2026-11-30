@@ -142,9 +142,35 @@ function generic(p: PipelineSpec): Layout {
   return { vb: [Math.max(600, 90 + maxDepth * COL + 110), bottom], nodes, toolBoxes, edges };
 }
 
+const RESEARCH: Layout = {
+  vb: [1340, 460],
+  nodes: {
+    user: [80, 230], facts_reader: [270, 110], entity_reader: [270, 230], numbers_reader: [270, 350],
+    fact_checker: [480, 230], research_lead: [690, 230], risk_reviewer: [880, 110], analyst: [880, 350],
+    editor: [1070, 230], tool_user: [1250, 230],
+  },
+  toolBoxes: [{ owner: 'tool_user', pos: [1250, 350], side: 'below' }],
+  edges: [
+    ...['facts_reader', 'entity_reader', 'numbers_reader'].flatMap(r => [
+      { a: 'user', b: r, label: '' }, { a: r, b: 'fact_checker', label: '' }]),
+    { a: 'fact_checker', b: 'research_lead', label: 'checked notes' },
+    { a: 'research_lead', b: 'risk_reviewer', label: 'notes', d: 'M712 200 L812 118', lp: [740, 146] },
+    { a: 'risk_reviewer', b: 'research_lead', label: 'risks', d: 'M838 140 L758 199', lp: [822, 176] },
+    { a: 'research_lead', b: 'analyst', label: 'notes', d: 'M758 261 L838 320', lp: [822, 288] },
+    { a: 'analyst', b: 'research_lead', label: 'answers', d: 'M812 342 L712 261', lp: [732, 320] },
+    { a: 'research_lead', b: 'editor', label: 'answers' },
+    { a: 'fact_checker', b: 'editor', label: 'checked notes', d: 'M480 258 C540 485 1010 485 1070 262', lp: [775, 442] },
+    { a: 'editor', b: 'tool_user', label: 'draft' },
+    { a: 'tool_user', b: 'user', label: 'final report', d: 'M1220 200 C1220 -5 80 -5 80 198', lp: [480, 36] },
+  ],
+};
+/** True for the research pipeline itself (the same agents as pipelines/large/research.json). */
+const isResearch = (p: PipelineSpec) => p.id === 'research' && p.nodes.length === Object.keys(RESEARCH.nodes).length - 1
+  && p.nodes.every(n => n.id in RESEARCH.nodes);
+
 export function layoutFor(p: PipelineSpec): Layout {
   const preset = presetOf(p);
-  return preset ? PRESET_LAYOUTS[preset] : generic(p);
+  return preset ? PRESET_LAYOUTS[preset] : isResearch(p) ? RESEARCH : generic(p);
 }
 
 export interface EdgeGeom { key: string; d: string; label: string; lp: [number, number] }

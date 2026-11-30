@@ -3,6 +3,7 @@ import { getDocs, getLogs, getPipelines, getTemplates, idFromName, runAndFollow 
 import type { Defense, Template } from './api';
 import { BatchTab } from './BatchTab';
 import { DiffView } from './DiffView';
+import { LargeTab } from './LargeTab';
 import { defenseOf, findClean, parseRun } from './parse';
 import { PipelineEditor } from './PipelineEditor';
 import { RunForm } from './RunForm';
@@ -11,8 +12,8 @@ import { RunsTable } from './RunsTable';
 import { SAMPLES } from './samples';
 import type { PipelineSpec, Run, Topology } from './types';
 
-type Tab = 'replay' | 'runs' | 'batch' | 'pipelines';
-const TABS: Tab[] = ['replay', 'runs', 'batch', 'pipelines'];
+type Tab = 'replay' | 'runs' | 'batch' | 'large' | 'pipelines';
+const TABS: Tab[] = ['replay', 'runs', 'batch', 'large', 'pipelines'];
 
 const label = (n: string) => n.replace(/^sample_/, '').replace(/\.jsonl?$/, '');
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
@@ -297,7 +298,7 @@ export default function App() {
       </header>
 
       <div className="tabs main-tabs" role="tablist" aria-label="Sections">
-        {([['replay', 'Run & replay'], ['runs', `Runs (${runs.length})`], ['batch', 'Batch'], ['pipelines', 'Pipelines']] as const).map(([id, text]) => (
+        {([['replay', 'Run & replay'], ['runs', `Runs (${runs.length})`], ['batch', 'Batch'], ['large', 'Large system'], ['pipelines', 'Pipelines']] as const).map(([id, text]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{text}</button>
         ))}
       </div>
@@ -308,6 +309,10 @@ export default function App() {
 
       <div hidden={tab !== 'batch'}>
         <BatchTab pipelines={pipelines} runs={runs} onRefresh={reloadLogs} onOpenRun={openByName} />
+      </div>
+
+      <div hidden={tab !== 'large'}>
+        <LargeTab runs={runs} onRefresh={reloadLogs} onOpenRun={openByName} />
       </div>
 
       <div hidden={tab !== 'pipelines'}>

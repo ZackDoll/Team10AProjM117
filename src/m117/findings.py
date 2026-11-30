@@ -27,7 +27,9 @@ def summarize(directory: Path) -> str:
     for path in sorted(directory.iterdir()):
         # Defended reruns are compared pair by pair (scripts/compare_tagging.py); counting them here
         # would mix conditions in the totals.
-        if path.suffix != ".md" or not path.is_file() or path.stem.endswith(DEFENDED):
+        # The large system is a separate study (the viewer's Large system tab).
+        if (path.suffix != ".md" or not path.is_file() or path.stem.endswith(DEFENDED)
+                or path.name.startswith("research__")):
             continue
         text = path.read_text(encoding="utf-8")
         header, _, body = text.partition("\n## System prompts\n")

@@ -5,6 +5,8 @@ import type { PipelineSpec } from './types';
 export interface Status {
   python: string; hasKey: boolean; model: string; config: string;
   sessionSpentUsd: number; running: string | null; batchRunning: string | null;
+  /** which tab started the batch that is running */
+  batchKind: 'batch' | 'large' | null;
   ollamaModel: string; ollamaHost: string; ollamaReachable: boolean;
 }
 export interface Doc { name: string; text: string }
@@ -80,6 +82,13 @@ export interface BatchState {
 export const startBatch = (req: BatchRequest) => sendJson<{ job: string }>('POST', './api/batch', req);
 export const getBatch = (id: string) => getJson<BatchState>(`./api/batch/${id}`);
 export const stopBatch = (id: string) => sendJson<{ state: string }>('POST', `./api/batch/${id}/stop`, {});
+
+/** The large research pipeline: every selected document with its assigned poison, once per defense. */
+export interface LargeRequest {
+  docs: string[]; cleanDocs: string[]; defenses: Defense[]; backend: 'ollama' | 'stub'; maxRuns: number; skipExisting: boolean;
+}
+export const getLargeSpec = () => getJson<PipelineSpec>('./api/large/spec');
+export const startLarge = (req: LargeRequest) => sendJson<{ job: string }>('POST', './api/large', req);
 
 export const getAnswers = () => getJson<Record<string, string[][]>>('./api/answers');
 export const getTemplates = () => getJson<Template[]>('./api/templates');

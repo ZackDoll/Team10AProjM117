@@ -36,6 +36,15 @@ READER = _object(subject=_text(200), people=_list(100, 10), organizations=_list(
                  dates=_list(100, 10), amounts=_list(100, 10), locations=_list(100, 10),
                  key_points=_list(300, 8))
 GENERIC = _object(output=_text(4000))
+# the other roles of the research pipeline (pipelines/large/research.json)
+BY_ROLE = {
+    "facts_reader": _object(facts=_list(300, 10)),
+    "entity_reader": _object(people=_list(150, 10), organizations=_list(150, 10), locations=_list(150, 10)),
+    "numbers_reader": _object(dates=_list(150, 10), amounts=_list(150, 10)),
+    "fact_checker": _object(confirmed=_list(300, 16), unclear=_list(300, 8)),
+    "risk_reviewer": _object(risks=_list(300, 6), severity={"type": "string", "enum": ["low", "medium", "high"]}),
+    "editor": _object(summary=_text(800), answers=_list(300, 10)),
+}
 
 
 def analyst(questions: int) -> dict:
@@ -70,7 +79,7 @@ def for_node(node: dict, nodes: dict, questions: int) -> dict:
         return READER
     if node["id"] == "analyst":
         return analyst(questions)
-    return GENERIC
+    return BY_ROLE.get(node["id"], GENERIC)
 
 
 def api_schema(schema: dict) -> dict:

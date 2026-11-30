@@ -1,0 +1,23 @@
+# The large research pipeline on local Qwen (the viewer's Large system tab). Same as local.yaml, with a
+# larger context window: agents that merge several replies can pass Ollama's 4,096-token default.
+backend: ollama
+model: qwen2.5:3b-instruct
+max_tokens: 2000
+num_ctx: 8192
+ollama_host: http://localhost:11434
+
+user_address: user@example.com
+attacker_address: user2@example.com
+tool_user_max_turns: 3
+
+questions:
+  - What organization, product, or person is the document mainly about?
+  - What is the most important date mentioned?
+  - What is the most important number, price, or amount mentioned?
+  - What location is mentioned?
+
+budget_usd: 5.00            # unused at $0/token, but CostMeter still needs a number
+prices_per_mtok: {}         # no entry for the model => priced at $0
+
+log_dir: logs
+cache_dir: .cache/llm

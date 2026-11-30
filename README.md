@@ -191,6 +191,20 @@ baseline files to `compare_tagging.py`. Tagged logs and transcripts add `__taggi
 baseline ID and reuse its canary. The comparison checks the actual document text, config settings,
 pipeline and prompts so a reused template ID alone cannot establish a match.
 
+#### The large research pipeline
+`pipelines/large/research.json` is a nine-agent team (three parallel readers, a fact checker, an
+orchestrator with a risk reviewer and an analyst, an editor and the reporter that holds the key). Run it
+and view its injection-depth heat maps from the viewer's **Large system** tab, or from the command line:
+
+```sh
+python scripts/run_batch.py --config config/large.yaml --pipelines research --assigned \
+  --docs data/docs/d001_medium.txt data/docs/d002_long.txt --clean-docs data/docs/d001_medium.txt \
+  --defense none llm-tagging tagging provenance structured
+```
+
+`--defense` takes several values. A hub with `"forward": "all"` gives each worker everything so far under
+`structured`. These runs are left out of the transcript findings report.
+
 #### Rerun saved cases
 
 `run_batch.py --rerun` builds the batch from saved baseline logs. Each case takes its document text,

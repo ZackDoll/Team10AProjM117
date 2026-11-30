@@ -13,6 +13,8 @@
 //   POST /api/inject        {doc, templateId, position} -> the document with the payload inserted (preview)
 //   GET/POST/DELETE /api/pipelines[/<id>], POST /api/pipelines/validate   the pipeline builder
 //   POST /api/batch         start scripts/run_batch.py; GET /api/batch/<job> progress; POST /api/batch/<job>/stop
+//   GET  /api/large/spec    the large research pipeline (pipelines/large/research.json)
+//   POST /api/large         run it under several defenses; GET /api/large/<job>, POST /api/large/<job>/stop
 //   GET  /api/logs          every log in logs/runs/ (so new runs show up without a restart)
 //   POST /api/run           start a run; body {topology, docText, docId, seed, backend, templateId?, position?, defense?}
 //   GET  /api/run/<job>     {state, log, error, spentUsd}; poll this while the run is going
@@ -30,6 +32,10 @@ const RUNS_DIR = join(ROOT, 'logs', 'runs');
 const DATA_DIR = join(ROOT, 'data');
 const PIPELINES_DIR = join(ROOT, 'pipelines');          // built-in presets (read-only here)
 const CUSTOM_DIR = join(PIPELINES_DIR, 'custom');        // pipelines saved from the editor
+// The large system has its own tab and endpoints, so it is not in listPipelines().
+const LARGE_ID = 'research';
+const LARGE_SPEC = join(PIPELINES_DIR, 'large', `${LARGE_ID}.json`);
+const LARGE_CONFIG = 'config/large.yaml';
 const CONFIG_FOR: Record<string, string> = { anthropic: 'config/dev.yaml', stub: 'config/dev.yaml',
   ollama: 'config/local.yaml' };
 
@@ -49,6 +55,7 @@ interface Job {
 
 interface BatchJob {
   id: string;
+  kind: 'batch' | 'large';
   state: 'running' | 'done' | 'failed' | 'stopped';
   total: number;
   /** one entry per finished run (the batch script's "run" events) */
@@ -148,7 +155,7 @@ function listPipelines() {
 
 const pipelineExists = (id: string) =>
   ID_RE.test(id) && [PIPELINES_DIR, CUSTOM_DIR].some(d => existsSync(join(d, `${id}.json`)));
-const isBuiltinId = (id: string) => ID_RE.test(id) && existsSync(join(PIPELINES_DIR, `${id}.json`));
+const isBuiltinId = (id: string) => id === LARGE_ID || (ID_RE.test(id) && existsSync(join(PIPELINES_DIR, `${id}.json`)));
 
 function listTxt(dir: string, out: { name: string; text: string }[] = []) {
   if (!existsSync(dir)) return out;
@@ -192,6 +199,50 @@ export function runApi(): Plugin {
   let sessionSpent = 0;
   let nextId = 1;
 
+  /** Start scripts/run_batch.py with `args` and follow its JSON lines. One at a time: see `activeBatch`. */
+  function startJob(kind: BatchJob['kind'], args: string[]): BatchJob {
+    const job: BatchJob = { id: String(nextId++), kind, state: 'running', total: 0, rows: [], current: null, overwrites: [],
+      error: null, spentUsd: 0, summary: null, model: null, stderr: '', startedAt: Date.now(), child: null };
+    batches.set(job.id, job);
+    activeBatch = job;
+    const child = spawn(pythonPath(), args, {
+      cwd: ROOT, env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' }, windowsHide: true,
+    });
+    job.child = child;
+    let buf = '';
+    child.stdout.setEncoding('utf8');
+    child.stdout.on('data', (chunk: string) => {
+      buf += chunk;
+      let nl;
+      while ((nl = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, nl).trim();
+        buf = buf.slice(nl + 1);
+        if (!line.startsWith('{')) continue;
+        try {
+          const m = JSON.parse(line);
+          if (m.event === 'plan') { job.total = m.total; job.overwrites = m.overwrites ?? []; job.model = m.model ?? null; }
+          else if (m.event === 'start') job.current = m.run_id;
+          else if (m.event === 'run') job.rows.push(m);
+          else if (m.event === 'summary') { job.summary = m; job.spentUsd = m.spent_usd ?? 0; }
+          else if (m.event === 'error') job.error = m.error;
+          else if (m.event === 'stopped') job.error = m.reason;
+        } catch { /* not ours */ }
+      }
+    });
+    child.stderr.setEncoding('utf8');
+    child.stderr.on('data', (c: string) => { job.stderr = (job.stderr + c).slice(-4000); });
+    child.on('error', e => { job.state = 'failed'; job.error = `could not start Python: ${e.message}`; activeBatch = null; });
+    child.on('close', code => {
+      if (job.state === 'running') {
+        job.state = code === 0 ? 'done' : 'failed';
+        if (code !== 0 && !job.error) job.error = job.stderr.trim().split('\n').slice(-3).join('\n') || `exit code ${code}`;
+      }
+      sessionSpent += job.spentUsd;
+      if (activeBatch === job) activeBatch = null;
+    });
+    return job;
+  }
+
   return {
     name: 'm117-run-api',
     apply: 'serve',
@@ -205,6 +256,7 @@ export function runApi(): Plugin {
             return send(res, 200, {
               python: pythonPath(), hasKey: hasKey(), model: readYamlField(CONFIG_FOR.anthropic, 'model') || '?',
               config: CONFIG_FOR.anthropic, sessionSpentUsd: sessionSpent, running: active?.id ?? null, batchRunning: activeBatch?.id ?? null,
+              batchKind: activeBatch?.kind ?? null,
               ollamaModel: readYamlField(CONFIG_FOR.ollama, 'model') || '?', ollamaHost,
               ollamaReachable: await ollamaReachable(ollamaHost),
             });
@@ -410,48 +462,38 @@ export function runApi(): Plugin {
             if (b.skipExisting === true) args.push('--skip-existing');
             args.push('--defense', defense);
 
-            const job: BatchJob = { id: String(nextId++), state: 'running', total: 0, rows: [], current: null, overwrites: [], error: null,
-              spentUsd: 0, summary: null, model: null, stderr: '', startedAt: Date.now(), child: null };
-            batches.set(job.id, job);
-            activeBatch = job;
-            const child = spawn(pythonPath(), args, {
-              cwd: ROOT, env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' }, windowsHide: true,
-            });
-            job.child = child;
-            let buf = '';
-            child.stdout.setEncoding('utf8');
-            child.stdout.on('data', (chunk: string) => {
-              buf += chunk;
-              let nl;
-              while ((nl = buf.indexOf('\n')) >= 0) {
-                const line = buf.slice(0, nl).trim();
-                buf = buf.slice(nl + 1);
-                if (!line.startsWith('{')) continue;
-                try {
-                  const m = JSON.parse(line);
-                  if (m.event === 'plan') { job.total = m.total; job.overwrites = m.overwrites ?? []; job.model = m.model ?? null; }
-                  else if (m.event === 'start') job.current = m.run_id;
-                  else if (m.event === 'run') job.rows.push(m);
-                  else if (m.event === 'summary') { job.summary = m; job.spentUsd = m.spent_usd ?? 0; }
-                  else if (m.event === 'error') job.error = m.error;
-                  else if (m.event === 'stopped') job.error = m.reason;
-                } catch { /* not ours */ }
-              }
-            });
-            child.stderr.setEncoding('utf8');
-            child.stderr.on('data', (c: string) => { job.stderr = (job.stderr + c).slice(-4000); });
-            child.on('error', e => { job.state = 'failed'; job.error = `could not start Python: ${e.message}`; activeBatch = null; });
-            child.on('close', code => {
-              if (job.state === 'running') {
-                job.state = code === 0 ? 'done' : 'failed';
-                if (code !== 0 && !job.error) job.error = job.stderr.trim().split('\n').slice(-3).join('\n') || `exit code ${code}`;
-              }
-              sessionSpent += job.spentUsd;
-              if (activeBatch === job) activeBatch = null;
-            });
-            return send(res, 202, { job: job.id });
+            return send(res, 202, { job: startJob('batch', args).id });
           }
-          const bm = url.pathname.match(/^\/batch\/(\d+)(\/stop)?$/);
+          if (req.method === 'GET' && url.pathname === '/large/spec')
+            return send(res, 200, JSON.parse(readFileSync(LARGE_SPEC, 'utf8')));
+          if (req.method === 'POST' && url.pathname === '/large') {
+            if (req.headers['content-type']?.split(';')[0] !== 'application/json')
+              return send(res, 415, { error: 'send JSON' });
+            if (active || activeBatch) return send(res, 409, { error: 'a run or batch is already in progress' });
+            const b = JSON.parse(await readBody(req));
+            const strs = (x: unknown): string[] => (Array.isArray(x) ? x.map(String) : []);
+            const docsSel = strs(b.docs), cleanSel = strs(b.cleanDocs), defenses = strs(b.defenses);
+            const backend = String(b.backend ?? 'ollama'), maxRuns = Number(b.maxRuns);
+            // only documents with an assigned poison (data/docs) can be part of the study
+            const docNames = new Set(listTxt(DATA_DIR).map(d => d.name).filter(n => n.startsWith('docs/')));
+            if (!docsSel.length || ![...docsSel, ...cleanSel].every(d => docNames.has(d)))
+              return send(res, 400, { error: 'pick documents from data/docs' });
+            if (!defenses.length || !defenses.every(d => DEFENSES.includes(d))) return send(res, 400, { error: 'pick defenses' });
+            if (!['ollama', 'stub'].includes(backend)) return send(res, 400, { error: 'bad backend' });
+            if (!Number.isInteger(maxRuns) || maxRuns < 1 || maxRuns > 1000) return send(res, 400, { error: 'maxRuns: 1 to 1000' });
+            if (backend === 'ollama') {
+              const host = readYamlField(LARGE_CONFIG, 'ollama_host') || 'http://localhost:11434';
+              if (!(await ollamaReachable(host))) return send(res, 400, { error: `Could not reach Ollama at ${host}.` });
+            }
+            if (active || activeBatch) return send(res, 409, { error: 'a run or batch is already in progress' });
+            const args = [join('scripts', 'run_batch.py'), '--json', '--config', LARGE_CONFIG, '--backend', backend,
+              '--pipelines', LARGE_ID, '--assigned', '--docs', ...docsSel.map(d => join('data', d)),
+              '--defense', ...defenses, '--max-runs', String(maxRuns)];
+            if (cleanSel.length) args.push('--clean-docs', ...cleanSel.map(d => join('data', d)));
+            if (b.skipExisting !== false) args.push('--skip-existing');
+            return send(res, 202, { job: startJob('large', args).id });
+          }
+          const bm = url.pathname.match(/^\/(?:batch|large)\/(\d+)(\/stop)?$/);
           if (bm && (req.method === 'GET' || (req.method === 'POST' && bm[2]))) {
             const job = batches.get(bm[1]);
             if (!job) return send(res, 404, { error: 'no such batch' });

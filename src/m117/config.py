@@ -26,6 +26,7 @@ class Config:
     log_dir: str = "logs"
     cache_dir: str = ".cache/llm"
     ollama_host: str = "http://localhost:11434"  # backend: ollama only; local model, no cost
+    num_ctx: int | None = None  # backend: ollama only; context window in tokens (None: Ollama's default)
 
     @classmethod
     def load(cls, path: str | Path, **overrides) -> "Config":

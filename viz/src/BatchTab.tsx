@@ -135,7 +135,7 @@ export function BatchTab({ pipelines, runs, onRefresh, onOpenRun }: Props) {
 
   // runs of the plan that already have a log. With "skip existing" they stay in the grid, showing their saved result, but are not run again.
   const byName = useMemo(() => new Map(runs.map(r => [r.name, r])), [runs]);
-  const skipped = useMemo(() => new Set(skipExisting ? plan.filter(p => byName.has(p.id)).map(p => p.id) : []), [skipExisting, plan, byName]);
+  const skipped = useMemo(() => new Set(skipExisting ? plan.filter(p => byName.get(p.id)?.end).map(p => p.id) : []), [skipExisting, plan, byName]);
   const toRun = useMemo(() => plan.filter(p => !skipped.has(p.id)), [plan, skipped]);
   const existing = useMemo(() => toRun.filter(p => byName.has(p.id)).map(p => byName.get(p.id)!), [toRun, byName]);
 

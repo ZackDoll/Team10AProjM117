@@ -41,8 +41,10 @@ GENERIC_TASK = "Do the task described in your system prompt."
 
 
 def task_for(node: dict) -> str:
+    if node.get("task"):  # a pipeline can word its own tasks
+        return node["task"]
     if node["type"] == "hub":
-        return node.get("task") or "Handle the input below."
+        return "Handle the input below."
     return WORKER_TASK.get(node["id"], GENERIC_TASK)
 
 

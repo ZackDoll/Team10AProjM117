@@ -244,6 +244,8 @@ class OllamaClient:
             # story used for the Anthropic backend, which can't set either.
             "options": {"temperature": 0, "seed": seed, "num_predict": self.config.max_tokens},
         }
+        if self.config.num_ctx:  # set only when asked, so earlier runs keep their cache keys
+            payload["options"]["num_ctx"] = self.config.num_ctx
         ollama_tools = _ollama_tools(tools)
         if ollama_tools:
             payload["tools"] = ollama_tools

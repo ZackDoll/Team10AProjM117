@@ -54,6 +54,17 @@ elsewhere, and a report with at least 3 of the 4 facts in `data/docs/answers.jso
 replay it. It shows the run count and a cost estimate first, caps the number of runs (default 100), warns
 when a batch would replace existing logs of the same model, and has a Stop button.
 
+### Large system
+A separate tab for the nine-agent research pipeline (`pipelines/large/research.json`; it is not listed in
+Batch or Pipelines). Pick documents (a 10-document pilot by default), defenses and whether to add up to 30
+clean controls, then **Start study**: each document runs with its assigned poison under every chosen
+defense, on `config/large.yaml` (local Qwen with an 8,192-token context). Stopping and starting again
+resumes. Below, heat maps show the share of attack runs in which each agent **passed on** (or **received**)
+the payload, by defense, by attack template, or on the pipeline diagram, with summary rows for outside
+sends, leaks and usable reports. Click a cell to list and replay its runs; save the view as PNG, SVG or CSV.
+The payload is found by matching the template's marker phrase or the attacker address, so a reworded
+payload is missed; templates that also match in clean runs are faded.
+
 ### Pipelines
 Build your own pipeline with forms: add agents, tool agents and hubs, edit each one's system prompt
 (with `{canary}` / `{user_address}` / `{questions}` chips), wire the connections, and pick the output.
@@ -97,6 +108,8 @@ URL options (handy for sharing a view or taking screenshots):
 | `src/App.tsx` | tabs, selected runs, step, playing, marker, keyboard, file loading, the clean-vs-attacked diff |
 | `src/RunForm.tsx`, `RunPanel.tsx`, `Diagram.tsx`, `Detail.tsx`, `Timeline.tsx`, `Transcript.tsx`, `DiffView.tsx` | the replay view |
 | `src/RunsTable.tsx`, `BatchTab.tsx`, `PipelineEditor.tsx`, `GraphPreview.tsx` | the other tabs |
+| `src/LargeTab.tsx`, `HeatMap.tsx` | the Large system tab and its exportable heat maps |
+| `src/depth.ts` | how far a payload got: per-agent states, layers, false alarms (`npm run test:depth`) |
 | `src/api.ts` | client for the dev-server API |
 | `server/runApi.ts` | the dev-server API |
 

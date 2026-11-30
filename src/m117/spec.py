@@ -2,6 +2,7 @@
 
     pipelines/chain.json, pipelines/orchestrator.json    built-in presets (read-only)
     pipelines/custom/<id>.json                           pipelines made in the viewer
+    pipelines/large/research.json                        the large system (not listed with the others)
 
 Node types
     agent        one model call: input text in, output text out (the Reader, the Analyst)
@@ -31,6 +32,8 @@ from .defenses import TAGGING_POLICY, system_suffix, tag, task_for, trusted  # n
 ROOT = Path(__file__).resolve().parents[2]
 PIPELINES_DIR = ROOT / "pipelines"
 CUSTOM_DIR = PIPELINES_DIR / "custom"
+# the large system studied from its own viewer tab: loadable by id, but not listed with the others
+LARGE_DIR = PIPELINES_DIR / "large"
 
 ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")  # also used in file names and run ids
 NODE_TYPES = ("agent", "tool_agent", "hub")
@@ -48,7 +51,7 @@ class SpecError(ValueError):
 def _path_for(pid: str) -> Path | None:
     if not ID_RE.fullmatch(pid):
         return None
-    for d in (PIPELINES_DIR, CUSTOM_DIR):
+    for d in (PIPELINES_DIR, LARGE_DIR, CUSTOM_DIR):
         p = d / f"{pid}.json"
         if p.is_file():
             return p
@@ -360,7 +363,9 @@ def _run_hub(ctx: RunContext, hub_node: dict, hub: Orchestrator, nodes: dict, ag
         ctx.message(hub_node["id"], sid, to_spoke)
         reply = agents[sid].step(ctx, to_spoke)
         evidence = _data(ctx, nodes, sid, reply)
-        attached = f"Reply from the {_label(nodes, sid)}:\n{evidence}"
+        latest = f"Reply from the {_label(nodes, sid)}:\n{evidence}"
+        # a hub with "forward": "all" gives each worker everything so far, not just the last reply
+        attached = f"{attached}\n\n{latest}" if hub_node.get("forward") == "all" else latest
         if k < len(sp_ids) - 1:
             nxt = f"Write the message for the {_label(nodes, sp_ids[k + 1])}."
             if ctx.defense == "provenance":

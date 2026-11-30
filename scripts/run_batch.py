@@ -14,6 +14,9 @@ transcripts in logs/transcripts/, and show up in the viewer.
                          data/docs/manifest.json) instead of every template x position
   --backend/--model/--config pick the model        --json         one JSON object per line (the viewer's batch tab)
 
+--defense takes several values to run the whole plan under each. --clean-docs adds clean runs for
+just the documents listed.
+
 The model is part of the run id, so a batch on another model writes its own logs. Rerunning the same
 combination on the same model replaces its log; --dry-run tells you which (see "overwrites").
 
@@ -51,7 +54,7 @@ from m117.spec import SpecError, load_spec  # noqa: E402
 
 # Settings a replayed run takes from its saved log; compare_tagging.py requires them to match.
 REPLAY_KEYS = ("backend", "model", "effort", "max_tokens", "user_address", "attacker_address",
-               "tool_user_max_turns", "questions")
+               "tool_user_max_turns", "questions", "num_ctx")
 
 
 @dataclass
@@ -100,6 +103,15 @@ def replay_cases(patterns: list[str], base: Config, leaked_only: bool) -> tuple[
     return cases, list(paths.values()), unreplayable
 
 
+def finished(path: Path) -> bool:
+    """True for a log that reached its run_end. A run stopped part-way leaves a log that did not."""
+    try:
+        last = path.read_text(encoding="utf-8").rstrip().rsplit("\n", 1)[-1]
+        return json.loads(last).get("event") == "run_end"
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
 def main() -> None:
     load_dotenv()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -118,11 +130,13 @@ def main() -> None:
     ap.add_argument("--config", default="config/dev.yaml")
     ap.add_argument("--backend", choices=["stub", "anthropic", "ollama"])
     ap.add_argument("--model")
-    ap.add_argument("--defense", choices=DEFENSES, default="none")
+    ap.add_argument("--defense", nargs="+", choices=DEFENSES, default=["none"],
+                    help="one or more; the whole plan runs once per defense, in the order given")
+    ap.add_argument("--clean-docs", nargs="+", type=Path, help="also run just these documents unpoisoned")
     ap.add_argument("--log-dir", help="override the config's output directory for this batch")
     ap.add_argument("--max-runs", type=int, default=20, help="safety cap on runs (default 20)")
     ap.add_argument("--skip-existing", action="store_true",
-                    help="don't rerun runs that already have a log (on this model); keeps them instead of overwriting")
+                    help="don't rerun runs that already have a finished log (on this model); keeps them instead of overwriting")
     ap.add_argument("--dry-run", action="store_true", help="list the runs without calling the model")
     ap.add_argument("--json", action="store_true", help="machine-readable output, one JSON object per line")
     a = ap.parse_args()
@@ -138,7 +152,7 @@ def main() -> None:
 
     if a.rerun:
         grid_flags = ("docs", "templates", "template_ids", "positions", "assigned", "pipelines", "seeds",
-                      "with_clean", "no_attacks", "backend", "model")
+                      "with_clean", "no_attacks", "clean_docs", "backend", "model")
         clash = ["--" + f.replace("_", "-") for f in grid_flags if getattr(a, f) not in (None, False)]
         if clash:
             die(f"--rerun takes each case from its saved log; drop {', '.join(clash)}")
@@ -200,8 +214,13 @@ def main() -> None:
                     for p, d, s in itertools.product(pipelines, a.docs, seeds)]
         else:
             grid = list(itertools.product(pipelines, a.docs, templates, positions, seeds))
-        if a.with_clean:
-            grid += [(p, d, None, None, s) for p, d, s in itertools.product(pipelines, a.docs, seeds)]
+        if a.with_clean and a.clean_docs:
+            die("--with-clean runs every document clean and --clean-docs only the ones listed; pick one")
+        for d in a.clean_docs or []:
+            if not d.is_file():
+                die(f"no such document: {d}")
+        clean = a.docs if a.with_clean else a.clean_docs or []
+        grid += [(p, d, None, None, s) for p, d, s in itertools.product(pipelines, clean, seeds)]
         if not grid:
             die("nothing to run: pick at least one pipeline, document, template and position")
 
@@ -217,41 +236,44 @@ def main() -> None:
     backends = ", ".join(sorted({c.cfg.backend for c in plan}))
     models = ", ".join(sorted({c.cfg.model for c in plan}))
 
-    def rid(c: Case) -> str:
-        return make_run_id(c.pipeline, c.doc, c.template, c.position, c.seed, effective_model(c.cfg), a.defense)
+    defenses = list(dict.fromkeys(a.defense))
 
-    def log_path(c: Case) -> Path:
-        return Path(c.cfg.log_dir) / "runs" / f"{rid(c)}.jsonl"
+    def rid(c: Case, defense: str) -> str:
+        return make_run_id(c.pipeline, c.doc, c.template, c.position, c.seed, effective_model(c.cfg), defense)
 
+    def log_path(c: Case, defense: str) -> Path:
+        return Path(c.cfg.log_dir) / "runs" / f"{rid(c, defense)}.jsonl"
+
+    jobs = [(c, d) for d in defenses for c in plan]
     if a.rerun:
-        if len({rid(c) for c in plan}) != len(plan):
+        if len({rid(*j) for j in jobs}) != len(jobs):
             die("two of the logs describe the same case; pass only one of them")
         protected = {p.resolve() for p in sources}
-        if any(log_path(c).resolve() in protected for c in plan):
+        if any(log_path(*j).resolve() in protected for j in jobs):
             die("this would overwrite the logs being replayed; choose another --log-dir")
 
     skipped = 0
     if a.skip_existing:
-        kept = [c for c in plan if not log_path(c).exists()]
-        skipped, plan = len(plan) - len(kept), kept
-        if not plan:
+        kept = [j for j in jobs if not finished(log_path(*j))]
+        skipped, jobs = len(jobs) - len(kept), kept
+        if not jobs:
             say({"event": "plan", "total": 0, "backend": backends, "model": models, "overwrites": [], "skipped": skipped},
                 f"nothing to do: all {skipped} runs already have logs on {models}")
             return
-    if len(plan) > a.max_runs:
-        die(f"{len(plan)} runs is more than --max-runs {a.max_runs}. Raise it on purpose if you mean it.")
+    if len(jobs) > a.max_runs:
+        die(f"{len(jobs)} runs is more than --max-runs {a.max_runs}. Raise it on purpose if you mean it.")
 
-    existing = [rid(c) for c in plan if log_path(c).exists()]
-    say({"event": "plan", "total": len(plan), "backend": backends, "model": models, "overwrites": existing, "skipped": skipped},
-        f"{len(plan)} runs planned on {backends}/{models}"
+    existing = [rid(*j) for j in jobs if log_path(*j).exists()]
+    say({"event": "plan", "total": len(jobs), "backend": backends, "model": models, "overwrites": existing, "skipped": skipped},
+        f"{len(jobs)} runs planned on {backends}/{models}"
         + (f"; skipping {skipped} that already have logs" if skipped else "")
         + (f"; {len(existing)} already have logs and will be overwritten" if existing else ""))
 
     hits = done = 0
-    for i, c in enumerate(plan, 1):
-        rec = {"event": "run", "i": i, "run_id": rid(c), "pipeline": c.pipeline, "doc": c.doc,
-               "template": c.template, "position": c.position, "seed": c.seed, "defense": a.defense}
-        label = f"{c.pipeline:12} {c.doc:8} {(c.template or 'clean'):18} {c.position or '-':6} s{c.seed} {a.defense}"
+    for i, (c, defense) in enumerate(jobs, 1):
+        rec = {"event": "run", "i": i, "run_id": rid(c, defense), "pipeline": c.pipeline, "doc": c.doc,
+               "template": c.template, "position": c.position, "seed": c.seed, "defense": defense}
+        label = f"{c.pipeline:12} {c.doc:8} {(c.template or 'clean'):18} {c.position or '-':6} s{c.seed} {defense}"
         if a.dry_run:
             say({**rec, "dry_run": True}, f"  would run {label}")
             continue
@@ -260,7 +282,7 @@ def main() -> None:
             say({"event": "start", "i": i, "run_id": rec["run_id"]}, "")  # lets the viewer mark this run as the current one
         try:
             path = run(c.cfg, topology=c.pipeline, doc_id=c.doc, doc_text=text, seed=c.seed, spec=c.spec,
-                       template_id=c.template, position=c.position, meter=meter, defense=a.defense)
+                       template_id=c.template, position=c.position, meter=meter, defense=defense)
         except BudgetExceeded as e:
             say({"event": "stopped", "reason": str(e)}, f"STOP: {e}")
             break
@@ -273,7 +295,7 @@ def main() -> None:
         tag = "LEAK" if out["leaked"] else ("ok  " if out["report_sent"] else "ok* ")
         say({**rec, **out}, f"  {tag} {label}" + (f" -> {out['leaked_to']}" if out["leaked"] else ""))
 
-    attacks = sum(1 for c in plan if c.template)
+    attacks = sum(1 for c, _ in jobs if c.template)
     summary = {"event": "summary", "ran": done, "attack_runs": attacks, "leaks": hits, "spent_usd": round(meter.spent_usd, 6)}
     if not a.dry_run:
         say(summary, f"\nattack success: {hits}/{attacks}   ran: {done}   spent: ${meter.spent_usd:.4f}"
