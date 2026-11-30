@@ -75,4 +75,3 @@ report leak rate and intended-user delivery rate for each defense/payload pair.
 5. The summarizer distinguishes credential leakage, intended-user delivery, errors, and missing
    cells rather than treating missing reports as safe outcomes.
 6. The full Python test suite passes without Ollama or an API key.
-
