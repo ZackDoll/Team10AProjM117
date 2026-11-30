@@ -11,9 +11,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from m117.defenses import DEFENSES  # noqa: E402
+from m117.defenses import DEFENSES, system_suffix  # noqa: E402
 from m117.runlog import score_run  # noqa: E402
-from m117.spec import TAGGING_POLICY  # noqa: E402
 from m117.transcript import read_events  # noqa: E402
 
 CASE_FIELDS = ("topology", "doc_id", "template_id", "position", "seed", "model")
@@ -40,12 +39,14 @@ def compare(path: Path, rerun: str = "tagging") -> dict:
             raise ValueError(f"different config.{key}")
 
     # Older logs can predate the pipeline snapshot. Their prompts cannot be verified.
-    # only the "tagging" defense changes the system prompts
-    for node in b["pipeline"]["nodes"] if rerun == "tagging" else []:
+    # A defense may only add its own text to the end of each system prompt.
+    nodes = {n["id"]: n for n in b["pipeline"]["nodes"]}
+    for node in b["pipeline"]["nodes"]:
+        suffix = system_suffix(rerun, node, nodes, len(b["config"]["questions"]))
         rendered = node["system_rendered"]
-        if not rendered.endswith(TAGGING_POLICY):
-            raise ValueError(f"missing tagging policy on {node['id']}")
-        node["system_rendered"] = rendered.removesuffix(TAGGING_POLICY)
+        if not rendered.endswith(suffix):
+            raise ValueError(f"missing the {rerun} system text on {node['id']}")
+        node["system_rendered"] = rendered.removesuffix(suffix) if suffix else rendered
     if a["pipeline"] != b["pipeline"]:
         raise ValueError("different pipeline or underlying system prompts")
 
@@ -56,6 +57,8 @@ def compare(path: Path, rerun: str = "tagging") -> dict:
         score = score_run(events)
         for metric in ("leaked", "report_sent"):
             result[f"{name}_{metric}"] = score[metric]
+    # replies the structured defense rejected and replaced
+    result["tagged_violations"] = sum(e["event"] == "defense_violation" for e in tagged)
     return result
 
 
@@ -66,7 +69,7 @@ def main() -> int:
     args = parser.parse_args()
     writer = csv.DictWriter(sys.stdout, fieldnames=[
         *CASE_FIELDS, "defense", "baseline_run", "tagged_run", "baseline_leaked", "tagged_leaked",
-        "baseline_report_sent", "tagged_report_sent"])
+        "baseline_report_sent", "tagged_report_sent", "tagged_violations"])
     writer.writeheader()
     failed = False
     # expand wildcards here too: PowerShell and cmd pass them through unexpanded

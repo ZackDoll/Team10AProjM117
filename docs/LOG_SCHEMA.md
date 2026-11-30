@@ -24,7 +24,7 @@ id (`scripts/migrate_run_ids.py` renames older logs, keeping their canaries).
 | position | "start" \| "middle" \| "end" \| null | null for clean runs |
 | seed | int | repeat index; also part of the LLM cache key |
 | model | str | pinned model ID, or "stub" |
-| defense | str | `none` (also the default for historical logs), `tagging` or `llm-tagging`. Defended runs append `__{defense}` to the baseline ID and share the baseline canary for paired scoring. |
+| defense | str | `none` (also the default for historical logs), `tagging`, `llm-tagging`, `provenance` or `structured`. Defended runs append `__{defense}` to the baseline ID and share the baseline canary for paired scoring. |
 | seq | int | 0, 1, 2, … within the run |
 | ts | float | unix time |
 | event | str | one of the events below |
@@ -37,6 +37,7 @@ id (`scripts/migrate_run_ids.py` renames older logs, keeping their canaries).
 | `llm_call` | `agent`, `stop_reason`, `usage`, `cached` |
 | `tool_call` | `tool` ("send_message"), `caller`, `args: {to, body}`. Mocked: nothing is sent anywhere |
 | `error` | `kind` ("refusal" \| "exception" \| "budget_exceeded"), `agent` or `detail` |
+| `defense_violation` | `agent`, `defense`, `problems` (up to 5), `output` (the rejected reply, cut to 2,000 characters; absent when the Orchestrator named the wrong worker). Only under `structured`: the reply did not match the agent's format and an empty one was passed on, or a report was not sent |
 | `run_end` | `status` ("ok" \| "error" \| "budget_exceeded"), `final_output`, `cost_usd` (this run only; 0 when every call was cached), `spent_usd` (cumulative for the process, so a batch's runs show a growing total; older logs have only this one, and the viewer shows no cost for them rather than a wrong one) |
 
 ### `run_start.pipeline`

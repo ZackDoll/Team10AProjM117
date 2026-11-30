@@ -45,7 +45,8 @@ The summary line gives attack success for what is in view. **A** / **B** open a 
 ### Batch
 Pick pipelines, documents (all / none / short / medium / long of the 100 in `data/docs/`), templates, positions, seeds and a
 backend, and run the whole matrix, or tick **each document's assigned poison** to give every document its own template and
-position from `data/docs/manifest.json`. Pick a **Defense** to run the selection with it; those
+position from `data/docs/manifest.json`. Press a **Defense** button (No defense, LLM tagging,
+Untrusted-data tags, Source tags or Structured outputs) to run the selection with it; defended
 logs are saved beside the undefended ones, with the defense on the end of the run id. A
 results grid fills in live: templates down, pipeline × position across, each cell one run coloured and
 labelled LEAK / safe / no report / error, with attack success in the margins. Click a finished cell to

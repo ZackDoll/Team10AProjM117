@@ -153,8 +153,10 @@ Both runners take `--defense`:
 | `none` | Nothing (default). |
 | `llm-tagging` | LLM Tagging from [Lee and Tiwari](https://arxiv.org/abs/2410.07283): `[Agent name]: ` is put before each agent's response when it is passed to another agent. The user's document, the system prompts and the final output are unchanged. |
 | `tagging` | The document and every handoff are wrapped as untrusted data, and each agent is told to ignore instructions inside (below). |
+| `provenance` | Source tags: every part of every message is tagged by where it came from: `<user_instruction>` (the agent's task, added to every message), `<document source="user">`, `<agent_output agent="Reader">` and `<runtime>` (the hub's routing text). Content is escaped, and each agent is told that only the task and routing parts are instructions. |
+| `structured` | Structured outputs: the Reader, Analyst and Orchestrator must reply with one JSON object in a fixed format ([schemas.py](src/m117/schemas.py)), which the model API enforces (`output_config.format` for Claude, `format` for Ollama) and the runtime checks. An invalid reply is logged as `defense_violation` and replaced with an empty one. The Orchestrator writes only `{worker, content}`; the runtime adds the worker's fixed task. The Reporter's `send_message` takes `{to, report: {subject, answers, notes}}`, rendered into the logged body. |
 
-Defended runs add `__llm-tagging` or `__tagging` to the baseline run ID. To compare `llm-tagging`
+Defended runs add `__` and the defense to the baseline run ID, for example `__provenance`. To compare `llm-tagging`
 runs, follow the steps below with that value and pass `--defense llm-tagging` to
 `compare_tagging.py`.
 

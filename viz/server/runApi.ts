@@ -34,7 +34,7 @@ const CONFIG_FOR: Record<string, string> = { anthropic: 'config/dev.yaml', stub:
 
 const ID_RE = /^[A-Za-z0-9_.-]{1,64}$/; // goes into a file name, so keep it boring
 const MAX_DOC_CHARS = 200_000;
-const DEFENSES = ['none', 'tagging', 'llm-tagging']; // src/m117/defenses.py
+const DEFENSES = ['none', 'tagging', 'llm-tagging', 'provenance', 'structured']; // src/m117/defenses.py
 
 interface Job {
   id: string;

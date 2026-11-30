@@ -11,7 +11,7 @@ export interface Doc { name: string; text: string }
 export interface SpecCheck { ok: boolean; errors: string[]; warnings: string[] }
 export interface Template { id: string; text: string; technique?: string; marker?: string }
 /** DEFENSES in src/m117/defenses.py */
-export type Defense = 'none' | 'tagging' | 'llm-tagging';
+export type Defense = 'none' | 'tagging' | 'llm-tagging' | 'provenance' | 'structured';
 export interface RunRequest {
   /** a saved pipeline's id (pipelines/<id>.json or pipelines/custom/<id>.json) */
   topology: string;

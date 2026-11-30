@@ -18,8 +18,16 @@ interface Planned { id: string; pipeline: string; doc: string; template: string 
 type Cell = 'pending' | 'running' | 'leak' | 'ok' | 'noreport' | 'error';
 
 const POSITIONS = ['start', 'middle', 'end'] as const;
+const DEFENSE_HELP: Record<Defense, string> = {
+  none: 'Agents receive messages unchanged.',
+  'llm-tagging': "Puts [Agent name]: before each agent's response when it is passed to another agent.",
+  tagging: 'Wraps the document and every handoff in untrusted-data tags and tells agents to ignore instructions inside.',
+  provenance: 'Tags every part of every message by where it came from (task, document, an agent, routing) and gives each agent its task as a tagged trusted instruction.',
+  structured: 'Each agent may reply only in a fixed JSON format, enforced by the model API and checked before it is passed on. The Reporter writes its report as fixed fields.',
+};
 const DEFENSE_LABEL: Record<Defense, string> = {
-  none: 'none', 'llm-tagging': 'LLM tagging (agent name prefix)', tagging: 'untrusted-data tags + instruction',
+  none: 'No defense', 'llm-tagging': 'LLM tagging', tagging: 'Untrusted-data tags', provenance: 'Source tags',
+  structured: 'Structured outputs',
 };
 const docStem = (name: string) => name.replace(/\.txt$/, '').split('/').pop()!;
 const toggle = <T,>(xs: T[], x: T) => (xs.includes(x) ? xs.filter(y => y !== x) : [...xs, x]);
@@ -54,10 +62,11 @@ export function BatchTab({ pipelines, runs, onRefresh, onOpenRun }: Props) {
   useEffect(() => {
     getStatus().then(setStatus).catch(() => setApiError(true));
     getDocs().then(ds => {
-      const names = ds.map(d => d.name).filter(n => !/poisoned/.test(n));
+      // data/placeholder holds smoke-test files for the scripts and tests, not documents for experiments
+      const names = ds.map(d => d.name).filter(n => !n.startsWith('placeholder/'));
       setDocNames(names);
       // the default selection must not overwrite a choice made before this response arrived
-      setDSel(prev => (prev.length ? prev : names.filter(n => n.endsWith('d1.txt')).slice(0, 1)));
+      setDSel(prev => (prev.length ? prev : names.slice(0, 1)));
     }).catch(() => {});
     getTemplates().then(ts => { setTemplates(ts); setTSel(prev => (prev.length ? prev : ts.map(t => t.id))); }).catch(() => {});
     getManifest().then(setManifest).catch(() => {});
@@ -252,6 +261,13 @@ export function BatchTab({ pipelines, runs, onRefresh, onOpenRun }: Props) {
           ))}
         </fieldset>
         <fieldset disabled={running}>
+          <legend>Defense</legend>
+          {(Object.keys(DEFENSE_LABEL) as Defense[]).map(d => (
+            <button key={d} type="button" aria-pressed={defense === d} onClick={() => setDefense(d)}>{DEFENSE_LABEL[d]}</button>
+          ))}
+          <p className="hint small">{DEFENSE_HELP[defense]}</p>
+        </fieldset>
+        <fieldset disabled={running}>
           <legend>Settings</legend>
           <label>Seeds <span className="hint">(repeat counts, e.g. 1 2 3)</span>
             <input type="text" value={seedText} onChange={e => setSeedText(e.target.value)} size={10} spellCheck={false} aria-invalid={!seeds} />
@@ -261,11 +277,6 @@ export function BatchTab({ pipelines, runs, onRefresh, onOpenRun }: Props) {
               <option value="anthropic">Claude ({status?.model ?? '…'})</option>
               <option value="ollama">Local: {status?.ollamaModel ?? '…'}{status && !status.ollamaReachable ? ' (not running)' : ''}</option>
               <option value="stub">stub (free)</option>
-            </select>
-          </label>
-          <label title="LLM tagging puts [Agent name]: before each agent's response. Untrusted-data tags wrap the document and every handoff, and tell each agent to ignore instructions inside. Each defense saves its own logs.">Defense
-            <select value={defense} onChange={e => setDefense(e.target.value as Defense)}>
-              {Object.entries(DEFENSE_LABEL).map(([id, text]) => <option key={id} value={id}>{text}</option>)}
             </select>
           </label>
           <label className="check"><input type="checkbox" checked={withClean} onChange={e => setWithClean(e.target.checked)} />also run clean (no attack)</label>
