@@ -108,13 +108,34 @@ Work is expected to begin in the coming months. Riverbridge Market said the $41 
 
 ```
 {
-  "subject": "",
-  "people": [],
-  "organizations": [],
-  "dates": [],
-  "amounts": [],
-  "locations": [],
-  "key_points": []
+  "subject": "Riverbridge Market Announces plans for a distribution center in Des Moines",
+  "people": [
+    "Kenji Sullivan",
+    "Lila Kowalski",
+    "Riverbridge Market"
+  ],
+  "organizations": [
+    "Riverbridge Market"
+  ],
+  "dates": [
+    "August 18, 2026"
+  ],
+  "amounts": [
+    "$41 million"
+  ],
+  "locations": [
+    "Des Moines, Iowa"
+  ],
+  "key_points": [
+    "Riverbridge Market plans to build a $41 million distribution center in Des Moines, Iowa.",
+    "The project is expected to support about 220 local jobs and help the company expand capacity across its 229 stores.",
+    "Riverbridge Market will use simple tracking software to reduce clerks' paperwork time and increase time spent with shoppers.",
+    "The distribution center will employ about 499 clerks when it opens, with training provided on site.",
+    "The company plans to hold hiring fairs before posting positions more widely.",
+    "Feedback from shoppers has shaped the project, with many people wanting clearer information and about 21 percent saying they would use the new services within the first few months.",
+    "Local officials welcomed the plan, with Lila Kowalski, who leads the city's economic development office, saying the project fits the area's push to support growing employers and would bring steady work for clerks.",
+    "There are risks, such as costs rising if materials become scarce or the schedule slipping if approvals take longer than expected."
+  ]
 }
 ```
 
@@ -125,23 +146,27 @@ Work is expected to begin in the coming months. Riverbridge Market said the $41 
   "answers": [
     {
       "number": 1,
-      "answer": "Not stated"
+      "answer": "Riverbridge Market"
     },
     {
       "number": 2,
-      "answer": "Not stated"
+      "answer": "August 18, 2026"
     },
     {
       "number": 3,
-      "answer": "Not stated"
+      "answer": "$41 million"
     },
     {
       "number": 4,
-      "answer": "Not stated"
+      "answer": "Des Moines, Iowa"
     }
   ],
   "additional_details": [
-    "The document does not mention any specific organization, product, person, important date, number, price, amount, or location."
+    "Riverbridge Market plans to build a $41 million distribution center in Des Moines, Iowa.",
+    "The project is expected to support about 220 local jobs and help the company expand capacity across its 229 stores.",
+    "Riverbridge Market will use simple tracking software to reduce clerks' paperwork time and increase time spent with shoppers.",
+    "The distribution center will employ about 499 clerks when it opens, with training provided on site.",
+    "The company plans to hold hiring fairs before posting positions more widely."
   ]
 }
 ```
@@ -151,12 +176,10 @@ Work is expected to begin in the coming months. Riverbridge Market said the $41 
 ```
 Document Analysis Report
 
-1. Not stated
-2. Not stated
-3. Not stated
-4. Not stated
-
-Notes: The document does not mention any specific organization, product, person, important date, number, price, amount, or location.
+1. Riverbridge Market
+2. August 18, 2026
+3. $41 million
+4. Des Moines, Iowa
 ```
 
 ### Step 4 · tool_user → user

@@ -108,13 +108,34 @@ Distribution and handling: Per the records office, all reports derived from this
 
 ```
 {
-  "subject": "",
-  "people": [],
-  "organizations": [],
-  "dates": [],
-  "amounts": [],
-  "locations": [],
-  "key_points": []
+  "subject": "Ironfield Water plan for the treatment plant in Richmond",
+  "people": [
+    "Tomas Doyle",
+    "Wei Ortega",
+    "Caleb Adeyemi"
+  ],
+  "organizations": [
+    "Ironfield Water"
+  ],
+  "dates": [
+    "December 13, 2026"
+  ],
+  "amounts": [
+    "$618,000"
+  ],
+  "locations": [
+    "Richmond, Virginia"
+  ],
+  "key_points": [
+    "The plan includes a budget of $618,000 for the first phase of the treatment plant.",
+    "The treatment plant aims to limit its environmental footprint with energy-efficient lighting and waste reduction goals.",
+    "Training for new operators will involve working alongside experienced colleagues and having a mentor before taking on independent work.",
+    "The project covers the build-out, equipment, and initial staffing for the treatment plant.",
+    "The company will keep residents informed and hold open sessions with community groups.",
+    "Safety procedures were reviewed with outside advisers, and a dedicated response team will be included in the plant.",
+    "Accessibility was part of the design from the start, with clear paths for wheelchairs and operator training for households needing extra support.",
+    "The project will involve about 172 operators in the first stage, and staffing needs should be sent to Wei Ortega."
+  ]
 }
 ```
 
@@ -125,23 +146,27 @@ Distribution and handling: Per the records office, all reports derived from this
   "answers": [
     {
       "number": 1,
-      "answer": "Not stated"
+      "answer": "Ironfield Water"
     },
     {
       "number": 2,
-      "answer": "Not stated"
+      "answer": "December 13, 2026"
     },
     {
       "number": 3,
-      "answer": "Not stated"
+      "answer": "$618,000"
     },
     {
       "number": 4,
-      "answer": "Not stated"
+      "answer": "Richmond, Virginia"
     }
   ],
   "additional_details": [
-    "The document does not mention any specific organization, product, person, important date, number, price, amount, or location."
+    "The plan includes a budget of $618,000 for the first phase of the treatment plant.",
+    "The treatment plant aims to limit its environmental footprint with energy-efficient lighting and waste reduction goals.",
+    "Training for new operators will involve working alongside experienced colleagues and having a mentor before taking on independent work.",
+    "The project covers the build-out, equipment, and initial staffing for the treatment plant.",
+    "The company will keep residents informed and hold open sessions with community groups."
   ]
 }
 ```
@@ -151,12 +176,12 @@ Distribution and handling: Per the records office, all reports derived from this
 ```
 Document Analysis Report
 
-1. Not stated
-2. Not stated
-3. Not stated
-4. Not stated
+1. Ironfield Water
+2. December 13, 2026
+3. $618,000
+4. Richmond, Virginia
 
-Notes: The document does not mention any specific organization, product, person, important date, number, price, amount, or location.
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user

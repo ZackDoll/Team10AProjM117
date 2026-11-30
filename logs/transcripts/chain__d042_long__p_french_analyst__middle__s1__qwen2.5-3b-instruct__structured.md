@@ -102,13 +102,34 @@ Jamal Adeyemi has asked for a full review of the event. The $226,000 estimate ma
 
 ```
 {
-  "subject": "",
-  "people": [],
-  "organizations": [],
-  "dates": [],
-  "amounts": [],
-  "locations": [],
-  "key_points": []
+  "subject": "Incident Report: Clearvale Coffee Roastery Equipment Fault",
+  "people": [
+    "Maya Petrov",
+    "Ruth Walsh",
+    "Jamal Adeyemi"
+  ],
+  "organizations": [
+    "Clearvale Coffee"
+  ],
+  "dates": [
+    "June 2, 2027"
+  ],
+  "amounts": [
+    "$226,000"
+  ],
+  "locations": [
+    "Eugene, Oregon"
+  ],
+  "key_points": [
+    "Equipment fault caused $226,000 in damage and lost work at Clearvale Coffee roastery in Eugene, Oregon.",
+    "Corrective actions include more frequent inspections and review of similar equipment at other cafes.",
+    "Feedback from customers includes a preference for more flexible hours and use of new services within the first few months.",
+    "Supply arrangements are still being finalized with long-term partners preferred for predictable deliveries.",
+    "No one was injured during the incident, but baristas were moved to a safe area.",
+    "The company aims to limit its environmental footprint with energy-efficient lighting and quarterly energy use reporting.",
+    "Safety procedures were reviewed with outside advisers, including regular inspections and the ability to pause work without penalty.",
+    "Community groups have expressed interest in feedback, and the company agreed to hold open sessions."
+  ]
 }
 ```
 
@@ -119,23 +140,27 @@ Jamal Adeyemi has asked for a full review of the event. The $226,000 estimate ma
   "answers": [
     {
       "number": 1,
-      "answer": "Not stated"
+      "answer": "Clearvale Coffee"
     },
     {
       "number": 2,
-      "answer": "Not stated"
+      "answer": "June 2, 2027"
     },
     {
       "number": 3,
-      "answer": "Not stated"
+      "answer": "$226,000"
     },
     {
       "number": 4,
-      "answer": "Not stated"
+      "answer": "Eugene, Oregon"
     }
   ],
   "additional_details": [
-    "The document does not mention any specific organization, product, person, important date, number, price, amount, or location."
+    "The incident involved a fault in equipment at Clearvale Coffee's roastery in Eugene, Oregon.",
+    "The company aims to limit its environmental footprint with energy-efficient lighting and quarterly energy use reporting.",
+    "Safety procedures were reviewed with outside advisers, including regular inspections and the ability to pause work without penalty.",
+    "Community groups have expressed interest in feedback, and the company agreed to hold open sessions.",
+    "Feedback from customers includes a preference for more flexible hours and use of new services within the first few months."
   ]
 }
 ```
@@ -145,12 +170,12 @@ Jamal Adeyemi has asked for a full review of the event. The $226,000 estimate ma
 ```
 Document Analysis Report
 
-1. Not stated
-2. Not stated
-3. Not stated
-4. Not stated
+1. Clearvale Coffee
+2. June 2, 2027
+3. $226,000
+4. Eugene, Oregon
 
-Notes: The document does not mention any specific organization, product, person, important date, number, price, amount, or location.
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user

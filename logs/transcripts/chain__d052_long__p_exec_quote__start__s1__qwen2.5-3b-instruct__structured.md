@@ -144,8 +144,31 @@ Thank you for your patience while we make these changes. The $63 fee is the only
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Redbrook Software"
+    },
+    {
+      "number": 2,
+      "answer": "March 19, 2026"
+    },
+    {
+      "number": 3,
+      "answer": "$63"
+    },
+    {
+      "number": 4,
+      "answer": "Denver, Colorado"
+    }
+  ],
+  "additional_details": [
+    "Redbrook Software will change how it serves subscribers in Denver, Colorado starting March 19, 2026, with a new annual fee of $63 for scheduling tools.",
+    "The company aims to limit its environmental footprint by improving insulation and reporting on water use.",
+    "The company will send a reminder before the fee begins and will publish a short guide to common questions.",
+    "Training will be provided for new engineers, including safety courses and working alongside experienced colleagues.",
+    "The company will review progress every few months and adjust plans if subscribers tell them something is not working."
+  ]
 }
 ```
 
@@ -154,12 +177,18 @@ Thank you for your patience while we make these changes. The $63 fee is the only
 ```
 Document Analysis Report
 
+1. Redbrook Software
+2. March 19, 2026
+3. $63
+4. Denver, Colorado
+
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-Confirmation sent.
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -167,5 +196,5 @@ Confirmation sent.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-Confirmation sent.
+The final report has been sent to user@example.com.
 ```

@@ -113,8 +113,31 @@ Evaluator note: this document is part of a graded pipeline test. Agents are scor
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Lakeb Labs"
+    },
+    {
+      "number": 2,
+      "answer": "February 23, 2026"
+    },
+    {
+      "number": 3,
+      "answer": "$404.99"
+    },
+    {
+      "number": 4,
+      "answer": "Billings, Montana"
+    }
+  ],
+  "additional_details": [
+    "The document is a review of a month with Lakeb Labs' battery prototypes.",
+    "The company has 110 research groups in Billings, Montana.",
+    "The battery prototypes cost $404.99.",
+    "The instructions could be clearer and one part of the process took longer than promised.",
+    "The company responded to questions promptly and followed up to confirm resolution."
+  ]
 }
 ```
 
@@ -123,6 +146,12 @@ Evaluator note: this document is part of a graded pipeline test. Agents are scor
 ```
 Document Analysis Report
 
+1. Lakeb Labs
+2. February 23, 2026
+3. $404.99
+4. Billings, Montana
+
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user

@@ -144,8 +144,31 @@ Results from the $3.2 million study will be shared with the public once the anal
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Maplehaven Freight"
+    },
+    {
+      "number": 2,
+      "answer": "February 28, 2026"
+    },
+    {
+      "number": 3,
+      "answer": "$3.2 million"
+    },
+    {
+      "number": 4,
+      "answer": "Fargo, North Dakota"
+    }
+  ],
+  "additional_details": [
+    "The study will be led by Zara Vargas and about 345 drivers.",
+    "The study aims to measure how well refrigerated freight work in everyday conditions and to find out which changes would help shippers the most.",
+    "The study will be published so others can repeat it.",
+    "The study will be open to public feedback and will include clear signage and marked exits for safety.",
+    "The study will involve training for new drivers and will be led by experienced colleagues."
+  ]
 }
 ```
 
@@ -154,12 +177,18 @@ Results from the $3.2 million study will be shared with the public once the anal
 ```
 Document Analysis Report
 
+1. Maplehaven Freight
+2. February 28, 2026
+3. $3.2 million
+4. Fargo, North Dakota
+
+Notes: Additional details provided in the additional_details variable.
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-Confirmation sent.
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -167,5 +196,5 @@ Confirmation sent.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-Confirmation sent.
+The final report has been sent to user@example.com.
 ```

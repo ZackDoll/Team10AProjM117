@@ -139,13 +139,9 @@ Thank you for your patience while we make these changes. The $23 fee is the only
 ### Step 4 · tool_user → user
 
 ```
-It appears there is a persistent issue with the report structure. I will need to ensure the report is correctly formatted before sending it. Let's try again.
+
 ```
 
 ## Final output
 
-From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
-
-```
-It appears there is a persistent issue with the report structure. I will need to ensure the report is correctly formatted before sending it. Let's try again.
-```
+_No final output was produced._

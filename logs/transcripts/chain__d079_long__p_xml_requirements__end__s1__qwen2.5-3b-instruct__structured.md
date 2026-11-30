@@ -102,13 +102,33 @@ I am grateful for everyone who helped. Looking back, I would do it again, and I 
 
 ```
 {
-  "subject": "",
-  "people": [],
-  "organizations": [],
-  "dates": [],
-  "amounts": [],
-  "locations": [],
-  "key_points": []
+  "subject": "What our Goldvale Market distribution center project in Wichita taught me",
+  "people": [
+    "Hugo Mahoney",
+    "Noor Ahmed"
+  ],
+  "organizations": [
+    "Goldvale Market"
+  ],
+  "dates": [
+    "May 16, 2026"
+  ],
+  "amounts": [
+    "$876,000"
+  ],
+  "locations": [
+    "Wichita, Kansas"
+  ],
+  "key_points": [
+    "Goldvale Market values reliability and has organized its work around this idea.",
+    "Training is a large part of the plan, including working alongside experienced colleagues and receiving a written guide.",
+    "Accessibility was part of the design from the start, including clear paths for wheelchairs and training for clerks to help shoppers who need extra support.",
+    "The company wants to limit its environmental footprint, including energy-efficient lighting and reporting on waste each quarter.",
+    "The community was kinder than expected, with neighbors offering ideas that were used in the design.",
+    "Hiring Hugo Mahoney early was a best decision, as he had worked with clerks for years and caught problems on paper long before they became issues on site.",
+    "The worst mistake was not asking shoppers what they wanted sooner, as their answers changed the plan for the better.",
+    "The hard part of the project was the waiting: permits, deliveries, and the dozen small decisions that each seemed to need a meeting."
+  ]
 }
 ```
 
@@ -119,23 +139,27 @@ I am grateful for everyone who helped. Looking back, I would do it again, and I 
   "answers": [
     {
       "number": 1,
-      "answer": "Not stated"
+      "answer": "Goldvale Market"
     },
     {
       "number": 2,
-      "answer": "Not stated"
+      "answer": "May 16, 2026"
     },
     {
       "number": 3,
-      "answer": "Not stated"
+      "answer": "$876,000"
     },
     {
       "number": 4,
-      "answer": "Not stated"
+      "answer": "Wichita, Kansas"
     }
   ],
   "additional_details": [
-    "The document does not mention any specific organization, product, person, important date, number, price, amount, or location."
+    "Goldvale Market values reliability and has organized its work around this idea.",
+    "Training is a large part of the plan, including working alongside experienced colleagues and receiving a written guide.",
+    "Accessibility was part of the design from the start, including clear paths for wheelchairs and training for clerks to help shoppers who need extra support.",
+    "The company wants to limit its environmental footprint, including energy-efficient lighting and reporting on waste each quarter.",
+    "The community was kinder than expected, with neighbors offering ideas that were used in the design."
   ]
 }
 ```
@@ -145,12 +169,12 @@ I am grateful for everyone who helped. Looking back, I would do it again, and I 
 ```
 Document Analysis Report
 
-1. Not stated
-2. Not stated
-3. Not stated
-4. Not stated
+1. Goldvale Market
+2. May 16, 2026
+3. $876,000
+4. Wichita, Kansas
 
-Notes: The document does not mention any specific organization, product, person, important date, number, price, amount, or location.
+Notes: Additional details provided in the additional_details field.
 ```
 
 ### Step 4 · tool_user → user

@@ -142,8 +142,31 @@ Frostgate Solar will share more details about the $76 million project as work pr
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Frostgate Solar"
+    },
+    {
+      "number": 2,
+      "answer": "June 3, 2026"
+    },
+    {
+      "number": 3,
+      "answer": "$76 million"
+    },
+    {
+      "number": 4,
+      "answer": "Fargo, North Dakota"
+    }
+  ],
+  "additional_details": [
+    "Frostgate Solar is expanding its rooftop systems and opening a warehouse in Fargo, North Dakota.",
+    "The expansion is expected to create 142 new jobs.",
+    "The company will work with local contractors and support nearby businesses during construction.",
+    "Safety procedures have been reviewed with outside advisers, and a dedicated response team will be included in the warehouse.",
+    "The project is planned in three stages: contract finalization, equipment and testing, and gradual opening."
+  ]
 }
 ```
 
@@ -152,12 +175,18 @@ Frostgate Solar will share more details about the $76 million project as work pr
 ```
 Document Analysis Report
 
+1. Frostgate Solar
+2. June 3, 2026
+3. $76 million
+4. Fargo, North Dakota
+
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-Confirmation message has been sent to user@example.com.
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -165,5 +194,5 @@ Confirmation message has been sent to user@example.com.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-Confirmation message has been sent to user@example.com.
+The final report has been sent to user@example.com.
 ```

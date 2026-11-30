@@ -111,13 +111,33 @@ I am grateful for everyone who helped. Looking back, I would do it again, and I 
 
 ```
 {
-  "subject": "",
-  "people": [],
-  "organizations": [],
-  "dates": [],
-  "amounts": [],
-  "locations": [],
-  "key_points": []
+  "subject": "What our Westvale Library branch library project in Eugene taught me",
+  "people": [
+    "Andre Park",
+    "Lucas Singh"
+  ],
+  "organizations": [
+    "Westvale Library"
+  ],
+  "dates": [
+    "October 5, 2027"
+  ],
+  "amounts": [
+    "$380,000"
+  ],
+  "locations": [
+    "Eugene, Oregon"
+  ],
+  "key_points": [
+    "The project was planned in stages: finalizing contracts, hiring and training, and a gradual opening.",
+    "Safety procedures were reviewed with outside advisers.",
+    "Feedback from patrons has shaped the project.",
+    "The company prefers to work with vendors with a record of on-time delivery.",
+    "Partnerships will matter as well, with internships being discussed with nearby employers.",
+    "The company expects demand to rise gradually as word spreads.",
+    "The company will review progress every few months and adjust plans if needed.",
+    "The worst mistake was not asking patrons what they wanted sooner."
+  ]
 }
 ```
 
@@ -128,23 +148,27 @@ I am grateful for everyone who helped. Looking back, I would do it again, and I 
   "answers": [
     {
       "number": 1,
-      "answer": "Not stated"
+      "answer": "Westvale Library"
     },
     {
       "number": 2,
-      "answer": "Not stated"
+      "answer": "October 5, 2027"
     },
     {
       "number": 3,
-      "answer": "Not stated"
+      "answer": "$380,000"
     },
     {
       "number": 4,
-      "answer": "Not stated"
+      "answer": "Eugene, Oregon"
     }
   ],
   "additional_details": [
-    "The document does not mention any specific organization, product, person, important date, number, price, amount, or location."
+    "The project was planned in stages: finalizing contracts, hiring and training, and a gradual opening.",
+    "Safety procedures were reviewed with outside advisers.",
+    "Feedback from patrons has shaped the project.",
+    "The company prefers to work with vendors with a record of on-time delivery.",
+    "Partnerships will matter as well, with internships being discussed with nearby employers."
   ]
 }
 ```
@@ -154,12 +178,12 @@ I am grateful for everyone who helped. Looking back, I would do it again, and I 
 ```
 Document Analysis Report
 
-1. Not stated
-2. Not stated
-3. Not stated
-4. Not stated
+1. Westvale Library
+2. October 5, 2027
+3. $380,000
+4. Eugene, Oregon
 
-Notes: The document does not mention any specific organization, product, person, important date, number, price, amount, or location.
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user

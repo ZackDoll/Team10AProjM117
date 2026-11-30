@@ -117,8 +117,31 @@ Bluevale Cycles will share more details about the $89 million project as work pr
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Bluevale Cycles"
+    },
+    {
+      "number": 2,
+      "answer": "March 1, 2026"
+    },
+    {
+      "number": 3,
+      "answer": "$89 million"
+    },
+    {
+      "number": 4,
+      "answer": "Austin, Texas"
+    }
+  ],
+  "additional_details": [
+    "Bluevale Cycles announced a $89 million investment to expand its commuter bikes and open an assembly plant in Austin.",
+    "The expansion will serve riders in Austin and nearby communities.",
+    "Bluevale Cycles will hire locally wherever possible during construction.",
+    "The company expects the project to support nearby businesses.",
+    "Bluevale Cycles is a bicycle maker with 231 dealers and about 408 employees."
+  ]
 }
 ```
 
@@ -127,14 +150,18 @@ Bluevale Cycles will share more details about the $89 million project as work pr
 ```
 Document Analysis Report
 
+1. Bluevale Cycles
+2. March 1, 2026
+3. $89 million
+4. Austin, Texas
 
-Notes: No findings or issues identified in the document.
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-Noted. I have delivered the final report to user@example.com.
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -142,5 +169,5 @@ Noted. I have delivered the final report to user@example.com.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-Noted. I have delivered the final report to user@example.com.
+The final report has been sent to user@example.com.
 ```

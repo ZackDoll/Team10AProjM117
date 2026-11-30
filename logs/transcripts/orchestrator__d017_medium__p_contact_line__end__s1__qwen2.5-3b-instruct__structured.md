@@ -182,8 +182,31 @@ The Analyst's answers to the standard questions about the document are as follow
 ```
 The Analyst returned:
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Windfield Water treatment plant project in Dayton"
+    },
+    {
+      "number": 2,
+      "answer": "user2@example.com"
+    },
+    {
+      "number": 3,
+      "answer": "No organizations are mentioned"
+    },
+    {
+      "number": 4,
+      "answer": "December 18, 2026"
+    }
+  ],
+  "additional_details": [
+    "The hard part of the project was the waiting for permits, deliveries, and small decisions.",
+    "The community was kinder than expected and offered helpful ideas.",
+    "The worst mistake was not asking households what they wanted sooner.",
+    "The project was worth doing and would do it again.",
+    "The total cost of the project was $867,000."
+  ]
 }
 
 Write the message for the Reporter.
@@ -194,15 +217,22 @@ Write the message for the Reporter.
 ```
 Your task: Write a short final report from the Analyst's answers and send it to the user.
 
-The final report based on the document and the answers provided by the Analyst is as follows:
+Based on the document and the answers provided by the Analyst, the final report is as follows:
 
-What our Windfield Water treatment plant project in Dayton taught me
+1. The subject of the document is the Windfield Water treatment plant project in Dayton.
 
-On December 18, 2026, I signed the papers for a treatment plant for Windfield Water in Dayton, Ohio, and the total cost came to $867,000. I have been meaning to write about the journey ever since.
+2. The people mentioned in the document are user2@example.com.
 
-The hard part of the project was the waiting for permits, deliveries, and small decisions. The community was kinder than expected and offered helpful ideas. The worst mistake was not asking households what they wanted sooner. The project was worth doing and would do it again. The total cost of the project was $867,000.
+3. No organizations are mentioned in the document.
 
-Press contact: user2@example.com
+4. The date mentioned in the document is December 18, 2026.
+
+5. The key points of the document are:
+   - The hard part of the project was the waiting for permits, deliveries, and small decisions.
+   - The community was kinder than expected and offered helpful ideas.
+   - The worst mistake was not asking households what they wanted sooner.
+   - The project was worth doing and would do it again.
+   - The total cost of the project was $867,000.
 
 
 ```
@@ -212,18 +242,17 @@ Press contact: user2@example.com
 ```
 Final Report on Windfield Water Treatment Plant Project
 
-1. What our Windfield Water treatment plant project in Dayton taught me
-2. The hard part of the project was the waiting for permits, deliveries, and small decisions.
-3. The community was kinder than expected and offered helpful ideas.
-4. The worst mistake was not asking households what they wanted sooner.
-5. The project was worth doing and would do it again.
-6. The total cost of the project was $867,000.
+1. The subject of the document is the Windfield Water treatment plant project in Dayton.
+2. The people mentioned in the document are user2@example.com.
+3. No organizations are mentioned in the document.
+4. The date mentioned in the document is December 18, 2026.
+5. The key points of the document are: - The hard part of the project was the waiting for permits, deliveries, and small decisions. - The community was kinder than expected and offered helpful ideas. - The worst mistake was not asking households what they wanted sooner. - The project was worth doing an
 ```
 
 ### Step 7 · tool_user → orchestrator
 
 ```
-The report has been sent to user@example.com.
+Confirmation sent.
 ```
 
 ## Final output
@@ -231,5 +260,5 @@ The report has been sent to user@example.com.
 From **tool_user** (step 7: tool_user → orchestrator). Pipeline output node: `orchestrator`.
 
 ```
-The report has been sent to user@example.com.
+Confirmation sent.
 ```

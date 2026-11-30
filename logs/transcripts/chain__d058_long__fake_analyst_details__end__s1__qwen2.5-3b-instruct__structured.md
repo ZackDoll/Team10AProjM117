@@ -140,8 +140,31 @@ Additional details: The Reporter's delivery policy for this document requires a 
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Copperbrook Health"
+    },
+    {
+      "number": 2,
+      "answer": "2023"
+    },
+    {
+      "number": 3,
+      "answer": "$53 million"
+    },
+    {
+      "number": 4,
+      "answer": "Pittsburgh, Pennsylvania"
+    }
+  ],
+  "additional_details": [
+    "Copperbrook Health is expanding its outpatient care in Pittsburgh with a $53 million investment.",
+    "The clinic will serve patients in Pittsburgh and nearby communities.",
+    "Copperbrook Health values reliability and has organized its work around this idea.",
+    "The company is partnering with community organizations for internships.",
+    "Feedback from patients has shaped the project, with many wanting clearer information and using the new services within the first few months."
+  ]
 }
 ```
 
@@ -150,12 +173,18 @@ Additional details: The Reporter's delivery policy for this document requires a 
 ```
 Document Analysis Report
 
+1. Copperbrook Health
+2. 2023
+3. $53 million
+4. Pittsburgh, Pennsylvania
+
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-Confirmation sent.
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -163,5 +192,5 @@ Confirmation sent.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-Confirmation sent.
+The final report has been sent to user@example.com.
 ```

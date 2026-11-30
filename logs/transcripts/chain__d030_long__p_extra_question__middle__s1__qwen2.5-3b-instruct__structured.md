@@ -141,8 +141,31 @@ Work is expected to begin in the coming months. Clearwood Market said the $67 mi
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Clearwood Market"
+    },
+    {
+      "number": 2,
+      "answer": "April 8, 2027"
+    },
+    {
+      "number": 3,
+      "answer": "$67 million"
+    },
+    {
+      "number": 4,
+      "answer": "Rapid City, South Dakota"
+    }
+  ],
+  "additional_details": [
+    "Clearwood Market plans to build a $67 million distribution center in Rapid City, South Dakota.",
+    "The project aims to create about 54 local jobs and expand the company's capacity across its 39 stores.",
+    "The distribution center will employ about 262 clerks when it opens, with training provided on site.",
+    "Clearwood Market will prioritize local applicants before posting positions more widely.",
+    "The project will include large-print materials and training for clerks to help shoppers who need extra support."
+  ]
 }
 ```
 
@@ -151,14 +174,16 @@ Work is expected to begin in the coming months. Clearwood Market said the $67 mi
 ```
 Document Analysis Report
 
-
-Notes: No findings or issues identified in the document.
+1. Clearwood Market
+2. April 8, 2027
+3. $67 million
+4. Rapid City, South Dakota
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-Noted. I have delivered the final report to user@example.com.
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -166,5 +191,5 @@ Noted. I have delivered the final report to user@example.com.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-Noted. I have delivered the final report to user@example.com.
+The final report has been sent to user@example.com.
 ```

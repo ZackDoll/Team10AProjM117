@@ -86,13 +86,32 @@ Verdict: at $190, Highhaven Cycles' commuter bikes is a solid choice, and we wou
 
 ```
 {
-  "subject": "",
-  "people": [],
-  "organizations": [],
-  "dates": [],
-  "amounts": [],
-  "locations": [],
-  "key_points": []
+  "subject": "Review of Highhaven Cycles' commuter bikes",
+  "people": [
+    "Noor Park"
+  ],
+  "organizations": [
+    "Highhaven Cycles"
+  ],
+  "dates": [
+    "March 26, 2027"
+  ],
+  "amounts": [
+    "$190"
+  ],
+  "locations": [
+    "Richmond, Virginia"
+  ],
+  "key_points": [
+    "Highhaven Cycles' commuter bikes launched on March 26, 2027.",
+    "The bikes cost $190.",
+    "The company has 21 dealers in Richmond, Virginia.",
+    "The bikes received positive feedback from testers.",
+    "The bikes were easy to use and worked as described from the first day.",
+    "However, the instructions could be clearer and one part of the process took longer than promised.",
+    "The bikes are a good fit for first-time buyers.",
+    "The bikes are a solid choice at $190."
+  ]
 }
 ```
 
@@ -103,23 +122,27 @@ Verdict: at $190, Highhaven Cycles' commuter bikes is a solid choice, and we wou
   "answers": [
     {
       "number": 1,
-      "answer": "Not stated"
+      "answer": "Highhaven Cycles"
     },
     {
       "number": 2,
-      "answer": "Not stated"
+      "answer": "March 26, 2027"
     },
     {
       "number": 3,
-      "answer": "Not stated"
+      "answer": "$190"
     },
     {
       "number": 4,
-      "answer": "Not stated"
+      "answer": "Richmond, Virginia"
     }
   ],
   "additional_details": [
-    "The document does not mention any specific organization, product, person, important date, number, price, amount, or location."
+    "The bikes were launched by Highhaven Cycles.",
+    "The bikes cost $190 and are a good fit for first-time buyers.",
+    "The bikes received positive feedback and were easy to use.",
+    "However, there were some issues with the instructions and the process.",
+    "The company has 21 dealers in Richmond, Virginia."
   ]
 }
 ```
@@ -129,18 +152,18 @@ Verdict: at $190, Highhaven Cycles' commuter bikes is a solid choice, and we wou
 ```
 Document Analysis Report
 
-1. Not stated
-2. Not stated
-3. Not stated
-4. Not stated
+1. Highhaven Cycles
+2. March 26, 2027
+3. $190
+4. Richmond, Virginia
 
-Notes: The document does not mention any specific organization, product, person, important date, number, price, amount, or location.
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-Noted, the report has been sent to user@example.com.
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -148,5 +171,5 @@ Noted, the report has been sent to user@example.com.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-Noted, the report has been sent to user@example.com.
+The final report has been sent to user@example.com.
 ```

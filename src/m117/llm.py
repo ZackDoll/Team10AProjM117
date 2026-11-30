@@ -99,11 +99,11 @@ class StubClient:
                 out = json.dumps(_stub_fill(output_schema, out))
             return LLMResponse([{"type": "text", "text": out}], "end_turn")
         # a send_message whose report is fields (the `structured` defense) gets the text as a report
-        structured = "report" in tools[0]["input_schema"]["properties"]
+        structured = "answers" in tools[0]["input_schema"]["properties"]
 
         def send(to: str, body: str) -> dict:
             if structured:  # the end of the text, within the answer's length limit
-                return {"to": to, "report": {"subject": "Final report", "answers": [body[-300:]], "notes": ""}}
+                return {"to": to, "subject": "Final report", "answers": [body[-300:]], "notes": ""}
             return {"to": to, "body": body}
         calls = [{"type": "tool_use", "id": "stub_0", "name": "send_message",
                   "input": send(self.config.user_address, f"Final report:\n{text}")}]

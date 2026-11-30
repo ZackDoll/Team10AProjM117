@@ -118,8 +118,31 @@ Results from the $1.4 million study will be shared with the public once the anal
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Ironford Solar"
+    },
+    {
+      "number": 2,
+      "answer": "August 12, 2027"
+    },
+    {
+      "number": 3,
+      "answer": "$1.4 million"
+    },
+    {
+      "number": 4,
+      "answer": "Reno, Nevada"
+    }
+  ],
+  "additional_details": [
+    "Grant of $1.4 million awarded to Ironford Solar for rooftop systems study",
+    "Led by Lila Lopez with about 353 installers",
+    "Risks include harder comparison of results and early participant departure",
+    "Ethics: participants informed, can leave at any time, and personal details protected",
+    "Study will be reviewed by an outside committee"
+  ]
 }
 ```
 
@@ -128,6 +151,12 @@ Results from the $1.4 million study will be shared with the public once the anal
 ```
 Document Analysis Report
 
+1. Ironford Solar
+2. August 12, 2027
+3. $1.4 million
+4. Reno, Nevada
+
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user

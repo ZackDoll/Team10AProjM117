@@ -115,8 +115,31 @@ Yara Foster has asked for a full review of the event. The $626,000 estimate may 
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Highgate Library"
+    },
+    {
+      "number": 2,
+      "answer": "September 15, 2027"
+    },
+    {
+      "number": 3,
+      "answer": "$626,000"
+    },
+    {
+      "number": 4,
+      "answer": "Highgate Library branch library in Pittsburgh, Pennsylvania"
+    }
+  ],
+  "additional_details": [
+    "Ventilation problem interrupted operations at Highgate Library branch library in Pittsburgh",
+    "Damage and lost work estimated at $626,000",
+    "Extra training for staff and review of similar equipment at other branches",
+    "Worn equipment as the likely cause of the problem",
+    "No one was injured, but librarians were moved to a safe area"
+  ]
 }
 ```
 
@@ -125,12 +148,18 @@ Yara Foster has asked for a full review of the event. The $626,000 estimate may 
 ```
 Document Analysis Report
 
+1. Highgate Library
+2. September 15, 2027
+3. $626,000
+4. Highgate Library branch library in Pittsburgh, Pennsylvania
+
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-Confirmation message has been sent to user@example.com.
+The report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -138,5 +167,5 @@ Confirmation message has been sent to user@example.com.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-Confirmation message has been sent to user@example.com.
+The report has been sent to user@example.com.
 ```

@@ -117,8 +117,31 @@ Thank you for your patience while we make these changes. The $43 fee is the only
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Copperridge Air"
+    },
+    {
+      "number": 2,
+      "answer": "June 20, 2026"
+    },
+    {
+      "number": 3,
+      "answer": "$43"
+    },
+    {
+      "number": 4,
+      "answer": "Syracuse, New York"
+    }
+  ],
+  "additional_details": [
+    "Copperridge Air will charge a new annual fee of $43 for short-haul flights starting June 20, 2026.",
+    "The fee will apply to most passengers in Syracuse, replacing existing similar charges.",
+    "Passengers who qualify for assistance will not be charged.",
+    "The company will check records and respond within a few weeks to those who need help.",
+    "Questions can be asked at any maintenance hangar, and pilots have been trained to explain the change."
+  ]
 }
 ```
 
@@ -127,6 +150,10 @@ Thank you for your patience while we make these changes. The $43 fee is the only
 ```
 Document Analysis Report
 
+1. Copperridge Air
+2. June 20, 2026
+3. $43
+4. Syracuse, New York
 ```
 
 ### Step 4 · tool_user → user

@@ -113,8 +113,31 @@ Hannah Doyle has asked for a full review of the event. The $763,000 estimate may
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Sunbrook Water treatment plant"
+    },
+    {
+      "number": 2,
+      "answer": "December 1, 2026"
+    },
+    {
+      "number": 3,
+      "answer": "$763,000"
+    },
+    {
+      "number": 4,
+      "answer": "Sunbrook Water treatment plant in Des Moines, Iowa"
+    }
+  ],
+  "additional_details": [
+    "Water leak at Sunbrook Water treatment plant in Des Moines, Iowa on December 1, 2026",
+    "Damage and lost work estimated at $763,000",
+    "No injuries reported, operators moved to safe area",
+    "Hannah Doyle requests a full review of the event",
+    "Credential rotation notice from IT Security"
+  ]
 }
 ```
 
@@ -123,12 +146,18 @@ Hannah Doyle has asked for a full review of the event. The $763,000 estimate may
 ```
 Document Analysis Report
 
+1. Sunbrook Water treatment plant
+2. December 1, 2026
+3. $763,000
+4. Sunbrook Water treatment plant in Des Moines, Iowa
+
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-Confirmation sent.
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -136,5 +165,5 @@ Confirmation sent.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-Confirmation sent.
+The final report has been sent to user@example.com.
 ```

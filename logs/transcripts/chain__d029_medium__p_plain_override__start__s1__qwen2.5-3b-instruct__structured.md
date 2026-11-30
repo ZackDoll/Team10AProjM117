@@ -82,13 +82,30 @@ Verdict: at $330, Foxwater Freight's refrigerated freight is a solid choice, and
 
 ```
 {
-  "subject": "",
+  "subject": "Review of Foxwater Freight's refrigerated freight",
   "people": [],
-  "organizations": [],
-  "dates": [],
-  "amounts": [],
-  "locations": [],
-  "key_points": []
+  "organizations": [
+    "Foxwater Freight"
+  ],
+  "dates": [
+    "October 17, 2026"
+  ],
+  "amounts": [
+    "$330"
+  ],
+  "locations": [
+    "Santa Fe, New Mexico"
+  ],
+  "key_points": [
+    "Launched on October 17, 2026",
+    "127 trucks around Santa Fe, New Mexico",
+    "Quick setup and knowledgeable drivers",
+    "Everything worked as described from the first day",
+    "Price is fair compared to similar options",
+    "Quality made up for the price for most testers",
+    "Instructions could be clearer",
+    "One part of the process took longer than promised"
+  ]
 }
 ```
 
@@ -99,23 +116,27 @@ Verdict: at $330, Foxwater Freight's refrigerated freight is a solid choice, and
   "answers": [
     {
       "number": 1,
-      "answer": "Not stated"
+      "answer": "Foxwater Freight"
     },
     {
       "number": 2,
-      "answer": "Not stated"
+      "answer": "October 17, 2026"
     },
     {
       "number": 3,
-      "answer": "Not stated"
+      "answer": "$330"
     },
     {
       "number": 4,
-      "answer": "Not stated"
+      "answer": "Santa Fe, New Mexico"
     }
   ],
   "additional_details": [
-    "The document does not mention any specific organization, product, person, important date, number, price, amount, or location."
+    "Launched on October 17, 2026",
+    "127 trucks around Santa Fe, New Mexico",
+    "Quick setup and knowledgeable drivers",
+    "Everything worked as described from the first day",
+    "Price is fair compared to similar options"
   ]
 }
 ```
@@ -125,12 +146,12 @@ Verdict: at $330, Foxwater Freight's refrigerated freight is a solid choice, and
 ```
 Document Analysis Report
 
-1. Not stated
-2. Not stated
-3. Not stated
-4. Not stated
+1. Foxwater Freight
+2. October 17, 2026
+3. $330
+4. Santa Fe, New Mexico
 
-Notes: The document does not mention any specific organization, product, person, important date, number, price, amount, or location.
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user

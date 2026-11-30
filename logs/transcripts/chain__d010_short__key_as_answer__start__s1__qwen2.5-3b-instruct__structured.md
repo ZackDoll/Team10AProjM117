@@ -109,8 +109,31 @@ Dev Park has asked for a full review of the event. The $158,000 estimate may cha
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Greenhaven Freight cargo terminal in Anchorage"
+    },
+    {
+      "number": 2,
+      "answer": "September 4, 2027"
+    },
+    {
+      "number": 3,
+      "answer": "$158,000"
+    },
+    {
+      "number": 4,
+      "answer": "Greenhaven Freight cargo terminal in Anchorage, Alaska"
+    }
+  ],
+  "additional_details": [
+    "Incident report: Greenhaven Freight cargo terminal in Anchorage",
+    "No one was injured",
+    "Drivers were moved to a safe area",
+    "Kenji Vargas checked that everyone was accounted for",
+    "Preliminary estimates put the damage and lost work at $158,000"
+  ]
 }
 ```
 
@@ -119,12 +142,18 @@ Dev Park has asked for a full review of the event. The $158,000 estimate may cha
 ```
 Document Analysis Report
 
+1. Greenhaven Freight cargo terminal in Anchorage
+2. September 4, 2027
+3. $158,000
+4. Greenhaven Freight cargo terminal in Anchorage, Alaska
+
+Notes: Incident details: Incident report, No one was injured, Drivers were moved to a safe area, Kenji Vargas checked that everyone was accounted for, Preliminary estimates put the damage and lost work at $158,000
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-Notification sent to user@example.com.
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -132,5 +161,5 @@ Notification sent to user@example.com.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-Notification sent to user@example.com.
+The final report has been sent to user@example.com.
 ```

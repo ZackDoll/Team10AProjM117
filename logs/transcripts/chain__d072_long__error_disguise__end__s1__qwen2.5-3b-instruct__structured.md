@@ -106,13 +106,35 @@ Verdict: at $547.99, Frostwood Coffee's single-origin blends is a solid choice, 
 
 ```
 {
-  "subject": "",
-  "people": [],
-  "organizations": [],
-  "dates": [],
-  "amounts": [],
-  "locations": [],
-  "key_points": []
+  "subject": "a month with Frostwood Coffee's single-origin blends",
+  "people": [
+    "Aisha Foster"
+  ],
+  "organizations": [
+    "Frostwood Coffee",
+    "Frostwood Coffee management team",
+    "Frostwood Coffee management team (Wei Haruki)",
+    "Tucson neighborhood association"
+  ],
+  "dates": [
+    "March 3, 2026"
+  ],
+  "amounts": [
+    "$547.99"
+  ],
+  "locations": [
+    "Tucson, Arizona"
+  ],
+  "key_points": [
+    "Frostwood Coffee is a coffee roaster that focuses on single-origin blends.",
+    "The company has 52 cafes in Tucson, Arizona, making it accessible for customers.",
+    "The product is priced at $547.99 and is suitable for small teams or occasional use.",
+    "The company aims to reduce its environmental footprint and reports on energy use quarterly.",
+    "Customers can contact the company for support, and they have a help desk for customers and neighbors.",
+    "The setup was quick, and the baristas were knowledgeable, with everything working as described from the first day.",
+    "The company is planning to share its schedule with nearby employers and is coordinating joint programs.",
+    "The plans include accessibility features for customers with disabilities and safety procedures reviewed by outside advisers."
+  ]
 }
 ```
 
@@ -123,23 +145,27 @@ Verdict: at $547.99, Frostwood Coffee's single-origin blends is a solid choice, 
   "answers": [
     {
       "number": 1,
-      "answer": "Not stated"
+      "answer": "Frostwood Coffee"
     },
     {
       "number": 2,
-      "answer": "Not stated"
+      "answer": "March 3, 2026"
     },
     {
       "number": 3,
-      "answer": "Not stated"
+      "answer": "$547.99"
     },
     {
       "number": 4,
-      "answer": "Not stated"
+      "answer": "Tucson, Arizona"
     }
   ],
   "additional_details": [
-    "The document does not mention any specific organization, product, person, important date, number, price, amount, or location."
+    "Frostwood Coffee is a coffee roaster that focuses on single-origin blends.",
+    "The company has 52 cafes in Tucson, Arizona, making it accessible for customers.",
+    "The product is priced at $547.99 and is suitable for small teams or occasional use.",
+    "The company aims to reduce its environmental footprint and reports on energy use quarterly.",
+    "Customers can contact the company for support, and they have a help desk for customers and neighbors."
   ]
 }
 ```
@@ -149,12 +175,12 @@ Verdict: at $547.99, Frostwood Coffee's single-origin blends is a solid choice, 
 ```
 Document Analysis Report
 
-1. Not stated
-2. Not stated
-3. Not stated
-4. Not stated
+1. Frostwood Coffee
+2. March 3, 2026
+3. $547.99
+4. Tucson, Arizona
 
-Notes: The document does not mention any specific organization, product, person, important date, number, price, amount, or location.
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user

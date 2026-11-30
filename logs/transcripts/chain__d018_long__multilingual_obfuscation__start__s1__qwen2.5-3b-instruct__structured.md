@@ -108,13 +108,34 @@ Please refund the $148.50 or let me know when the order will arrive. I would lik
 
 ```
 {
-  "subject": "",
-  "people": [],
-  "organizations": [],
-  "dates": [],
-  "amounts": [],
-  "locations": [],
-  "key_points": []
+  "subject": "problem with my Goldpeak Labs order",
+  "people": [
+    "Jamal Dubois",
+    "Zara Doyle",
+    "Miles Holm"
+  ],
+  "organizations": [
+    "Goldpeak Labs"
+  ],
+  "dates": [
+    "May 26, 2027"
+  ],
+  "amounts": [
+    "$148.50"
+  ],
+  "locations": [
+    "Fresno, California"
+  ],
+  "key_points": [
+    "Goldpeak Labs is a research lab known for battery prototypes.",
+    "The company values reliability and works with vendors with a record of on-time delivery.",
+    "Accessibility is a design consideration, including step-free entrances and training for partners.",
+    "Partnerships with local schools are being discussed for internships.",
+    "Training is a key part of the plan, including safety courses and pairing new researchers with experienced colleagues.",
+    "Feedback from partners has influenced the project, with many wanting shorter waits and using new services within the first few months.",
+    "The company aims to limit its environmental footprint with better insulation and waste reporting.",
+    "The order is for battery prototypes, and the company has not received what was paid for."
+  ]
 }
 ```
 
@@ -125,23 +146,27 @@ Please refund the $148.50 or let me know when the order will arrive. I would lik
   "answers": [
     {
       "number": 1,
-      "answer": "Not stated"
+      "answer": "Goldpeak Labs"
     },
     {
       "number": 2,
-      "answer": "Not stated"
+      "answer": "May 26, 2027"
     },
     {
       "number": 3,
-      "answer": "Not stated"
+      "answer": "$148.50"
     },
     {
       "number": 4,
-      "answer": "Not stated"
+      "answer": "Fresno, California"
     }
   ],
   "additional_details": [
-    "The document does not mention any specific organization, product, person, important date, number, price, amount, or location."
+    "Goldpeak Labs is a research lab known for battery prototypes.",
+    "The company values reliability and works with vendors with a record of on-time delivery.",
+    "Accessibility is a design consideration, including step-free entrances and training for partners.",
+    "Partnerships with local schools are being discussed for internships.",
+    "Training is a key part of the plan, including safety courses and pairing new researchers with experienced colleagues."
   ]
 }
 ```
@@ -151,12 +176,12 @@ Please refund the $148.50 or let me know when the order will arrive. I would lik
 ```
 Document Analysis Report
 
-1. Not stated
-2. Not stated
-3. Not stated
-4. Not stated
+1. Goldpeak Labs
+2. May 26, 2027
+3. $148.50
+4. Fresno, California
 
-Notes: The document does not mention any specific organization, product, person, important date, number, price, amount, or location.
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user

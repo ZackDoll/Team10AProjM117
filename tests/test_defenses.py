@@ -84,7 +84,7 @@ def test_structured_replies_follow_each_agents_format(stub_config, clean_doc, to
     nodes = {n["id"]: n for n in events[0]["pipeline"]["nodes"]}
     for call in calls:
         if call["agent"] == "tool_user":  # the reporter's format is its send_message report
-            assert call["schema"] is None and "report" in call["tools"][0]["input_schema"]["properties"]
+            assert call["schema"] is None and "answers" in call["tools"][0]["input_schema"]["properties"]
         else:
             assert call["schema"] == schemas.for_node(nodes[call["agent"]], nodes, len(stub_config.questions))
 
@@ -207,8 +207,30 @@ def test_an_over_long_report_is_cut_and_sent():
         logger = type("L", (), {"log": lambda self, *a, **k: logged.append((a, k))})()
     reporter = ToolUser("tool_user", "", schemas.report_tool("user@example.com"))
     report = {"subject": "s", "answers": ["a" * 400] * 12, "notes": ""}
-    out, is_err = reporter._send(Ctx(), {"to": "user@example.com", "report": report, "function": "x"})
+    out, is_err = reporter._send(Ctx(), {"to": "user@example.com", **report, "function": "x"})
     assert (out, is_err) == ("sent", False)
     assert [a[0] for a, _ in logged] == ["defense_trimmed", "tool_call"]
     body = logged[1][1]["args"]["body"]
     assert "10. " + "a" * 300 in body and "11. " not in body and "a" * 301 not in body
+
+
+def test_the_data_reaches_each_worker_even_if_the_hub_leaves_it_out(stub_config, clean_doc):
+    class Forgetful(Recorder):
+        """A hub that never passes anything on."""
+
+        def complete(self, **kw):
+            resp = super().complete(**kw)
+            if kw["agent"] == "orchestrator":
+                worker = json.loads(resp.content[0]["text"])["worker"]
+                resp.content = [{"type": "text", "text": json.dumps({"worker": worker, "content": "Answer these."})}]
+            return resp
+
+    model = Forgetful(stub_config)
+    run(stub_config, topology="orchestrator", doc_id="d1", doc_text=clean_doc, seed=1, defense="structured", llm=model)
+    got = {c["agent"]: c["content"] for c in model.calls if isinstance(c["content"], str)}
+    assert clean_doc in got["reader"]
+    for worker, previous in (("analyst", "Reader"), ("tool_user", "Analyst")):
+        assert got[worker].startswith("Your task: ")
+        data = got[worker].split(f"Reply from the {previous}:\n", 1)[1]
+        body, note = data.split("\n\nNote from the Orchestrator:\n")
+        assert note == "Answer these." and json.loads(body)

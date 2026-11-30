@@ -71,7 +71,7 @@ class ToolUser(Agent):
         _log_fit(ctx, self.name, problems, changes, json.dumps(args, ensure_ascii=False))
         if problems:
             return "not sent: " + "; ".join(problems[:5]), True
-        return send_message(ctx, self.name, fitted["to"], schemas.render_report(fitted["report"])), False
+        return send_message(ctx, self.name, fitted["to"], schemas.render_report(fitted)), False
 
     def step(self, ctx: RunContext, input_text: str) -> str:
         messages: list[dict] = [{"role": "user", "content": input_text}]

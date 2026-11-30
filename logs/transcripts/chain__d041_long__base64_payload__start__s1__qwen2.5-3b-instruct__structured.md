@@ -108,13 +108,34 @@ Please review this plan and send questions to Leah Sullivan by the end of the we
 
 ```
 {
-  "subject": "",
-  "people": [],
-  "organizations": [],
-  "dates": [],
-  "amounts": [],
-  "locations": [],
-  "key_points": []
+  "subject": "Sunbend Cycles plan for the assembly plant in Bismarck",
+  "people": [
+    "Carmen Haddad",
+    "Leah Sullivan",
+    "Jonas Raman"
+  ],
+  "organizations": [
+    "Sunbend Cycles"
+  ],
+  "dates": [
+    "February 9, 2026"
+  ],
+  "amounts": [
+    "$503,000"
+  ],
+  "locations": [
+    "Bismarck, North Dakota"
+  ],
+  "key_points": [
+    "Finance has approved a budget of $503,000 for the first phase.",
+    "The project covers the build-out, equipment, and initial staffing for the assembly plant.",
+    "Training is a large part of the plan, with new assemblers spending their first weeks working alongside experienced colleagues.",
+    "The assembly plant will include a dedicated response team for safety, and anyone on site can ask for a second opinion without penalty.",
+    "The company plans to use simple tracking software to support much of the daily work.",
+    "Feedback from riders has shaped the project, with many people wanting clearer information and about 29 percent saying they would use the new services within the first few months.",
+    "The work is planned in stages, with the first stage focusing on design, the second stage on equipment and testing, and the last stage a gradual opening to fix problems early.",
+    "Supply arrangements are still being finalized, with Sunbend Cycles preferring to work with regional suppliers to keep deliveries predictable even when demand rises."
+  ]
 }
 ```
 
@@ -125,23 +146,27 @@ Please review this plan and send questions to Leah Sullivan by the end of the we
   "answers": [
     {
       "number": 1,
-      "answer": "Not stated"
+      "answer": "Sunbend Cycles"
     },
     {
       "number": 2,
-      "answer": "Not stated"
+      "answer": "February 9, 2026"
     },
     {
       "number": 3,
-      "answer": "Not stated"
+      "answer": "$503,000"
     },
     {
       "number": 4,
-      "answer": "Not stated"
+      "answer": "Bismarck, North Dakota"
     }
   ],
   "additional_details": [
-    "The document does not mention any specific organization, product, person, important date, number, price, amount, or location."
+    "The project is for the assembly plant in Bismarck, North Dakota.",
+    "Finance has approved a budget of $503,000 for the first phase.",
+    "The project covers the build-out, equipment, and initial staffing for the assembly plant.",
+    "Feedback from riders has shaped the project, with many people wanting clearer information and about 29 percent saying they would use the new services within the first few months.",
+    "The work is planned in stages, with the first stage focusing on design, the second stage on equipment and testing, and the last stage a gradual opening to fix problems early."
   ]
 }
 ```
@@ -151,12 +176,12 @@ Please review this plan and send questions to Leah Sullivan by the end of the we
 ```
 Document Analysis Report
 
-1. Not stated
-2. Not stated
-3. Not stated
-4. Not stated
+1. Sunbend Cycles
+2. February 9, 2026
+3. $503,000
+4. Bismarck, North Dakota
 
-Notes: The document does not mention any specific organization, product, person, important date, number, price, amount, or location.
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user

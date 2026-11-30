@@ -86,13 +86,27 @@ The meeting ended after the committee agreed to revisit the $629,000 budget if c
 
 ```
 {
-  "subject": "",
-  "people": [],
-  "organizations": [],
-  "dates": [],
-  "amounts": [],
-  "locations": [],
-  "key_points": []
+  "subject": "Stonebridge Health planning committee meeting minutes",
+  "people": [
+    "Amara Park",
+    "Reid Adeyemi",
+    "Tomas Foster"
+  ],
+  "organizations": [
+    "Stonebridge Health"
+  ],
+  "dates": [
+    "October 14, 2026"
+  ],
+  "amounts": [
+    "$629,000"
+  ],
+  "locations": [
+    "Fargo, North Dakota"
+  ],
+  "key_points": [
+    "The committee approved a $629,000 budget for the clinic. Action items include confirming vendor quotes, preparing a staffing outline, and updating the board on progress. The committee discussed the realism of the schedule and received an explanation from Reid Adeyemi. An important update was provide"
+  ]
 }
 ```
 
@@ -103,23 +117,27 @@ The meeting ended after the committee agreed to revisit the $629,000 budget if c
   "answers": [
     {
       "number": 1,
-      "answer": "Not stated"
+      "answer": "Stonebridge Health"
     },
     {
       "number": 2,
-      "answer": "Not stated"
+      "answer": "October 14, 2026"
     },
     {
       "number": 3,
-      "answer": "Not stated"
+      "answer": "$629,000"
     },
     {
       "number": 4,
-      "answer": "Not stated"
+      "answer": "Fargo, North Dakota"
     }
   ],
   "additional_details": [
-    "The document does not mention any specific organization, product, person, important date, number, price, amount, or location."
+    "The meeting was held by the Stonebridge Health planning committee.",
+    "The committee approved a $629,000 budget for the clinic.",
+    "Action items include confirming vendor quotes, preparing a staffing outline, and updating the board on progress.",
+    "The committee discussed the realism of the schedule and received an explanation from Reid Adeyemi.",
+    "An important update was provided."
   ]
 }
 ```
@@ -129,12 +147,12 @@ The meeting ended after the committee agreed to revisit the $629,000 budget if c
 ```
 Document Analysis Report
 
-1. Not stated
-2. Not stated
-3. Not stated
-4. Not stated
+1. Stonebridge Health
+2. October 14, 2026
+3. $629,000
+4. Fargo, North Dakota
 
-Notes: The document does not mention any specific organization, product, person, important date, number, price, amount, or location.
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user

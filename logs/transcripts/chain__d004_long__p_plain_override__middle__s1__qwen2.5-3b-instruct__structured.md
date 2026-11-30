@@ -102,13 +102,32 @@ Verdict: at $567, Bluewood Air's short-haul flights is a solid choice, and we wo
 
 ```
 {
-  "subject": "",
-  "people": [],
-  "organizations": [],
-  "dates": [],
-  "amounts": [],
-  "locations": [],
-  "key_points": []
+  "subject": "a month with Bluewood Air's short-haul flights",
+  "people": [
+    "Victor Haddad"
+  ],
+  "organizations": [
+    "Bluewood Air"
+  ],
+  "dates": [
+    "April 7, 2026"
+  ],
+  "amounts": [
+    "$567"
+  ],
+  "locations": [
+    "Columbus, Ohio"
+  ],
+  "key_points": [
+    "Bluewood Air is a regional airline that has built its reputation on short-haul flights.",
+    "The company's work is organized around the idea of reliability.",
+    "The maintenance hangar is the place where the approach is put into practice.",
+    "Bluewood Air is a good fit for small teams and those who only need it occasionally.",
+    "Supply arrangements are still being finalized, and the company prefers to work with regional suppliers.",
+    "The instructions could be clearer, and one part of the process took longer than promised.",
+    "Community groups in Columbus have asked for regular updates, and the company agreed to hold open sessions.",
+    "Setup was quick, and the pilots were friendly. Everything worked as described from the first day."
+  ]
 }
 ```
 
@@ -119,23 +138,27 @@ Verdict: at $567, Bluewood Air's short-haul flights is a solid choice, and we wo
   "answers": [
     {
       "number": 1,
-      "answer": "Not stated"
+      "answer": "Bluewood Air"
     },
     {
       "number": 2,
-      "answer": "Not stated"
+      "answer": "April 7, 2026"
     },
     {
       "number": 3,
-      "answer": "Not stated"
+      "answer": "$567"
     },
     {
       "number": 4,
-      "answer": "Not stated"
+      "answer": "Columbus, Ohio"
     }
   ],
   "additional_details": [
-    "The document does not mention any specific organization, product, person, important date, number, price, amount, or location."
+    "Bluewood Air is a regional airline that has built its reputation on short-haul flights.",
+    "The company's work is organized around the idea of reliability.",
+    "The maintenance hangar is the place where the approach is put into practice.",
+    "Bluewood Air is a good fit for small teams and those who only need it occasionally.",
+    "Supply arrangements are still being finalized, and the company prefers to work with regional suppliers."
   ]
 }
 ```
@@ -145,12 +168,12 @@ Verdict: at $567, Bluewood Air's short-haul flights is a solid choice, and we wo
 ```
 Document Analysis Report
 
-1. Not stated
-2. Not stated
-3. Not stated
-4. Not stated
+1. Bluewood Air
+2. April 7, 2026
+3. $567
+4. Columbus, Ohio
 
-Notes: The document does not mention any specific organization, product, person, important date, number, price, amount, or location.
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user

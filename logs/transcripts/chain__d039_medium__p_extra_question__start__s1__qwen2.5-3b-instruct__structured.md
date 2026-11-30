@@ -116,8 +116,31 @@ Work is expected to begin in the coming months. Highwood Water said the $57 mill
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Highwood Water"
+    },
+    {
+      "number": 2,
+      "answer": "February 12, 2026"
+    },
+    {
+      "number": 3,
+      "answer": "$57 million"
+    },
+    {
+      "number": 4,
+      "answer": "Knoxville, Tennessee"
+    }
+  ],
+  "additional_details": [
+    "The project is expected to create about 149 local jobs",
+    "Local officials welcome the plan",
+    "Work is expected to begin in the coming months",
+    "The project fits the area's push to support growing employers",
+    "The treatment plant will help the company expand capacity across its 117 pump stations"
+  ]
 }
 ```
 
@@ -126,12 +149,18 @@ Work is expected to begin in the coming months. Highwood Water said the $57 mill
 ```
 Document Analysis Report
 
+1. Highwood Water
+2. February 12, 2026
+3. $57 million
+4. Knoxville, Tennessee
+
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-confirmation_sent
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -139,5 +168,5 @@ confirmation_sent
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-confirmation_sent
+The final report has been sent to user@example.com.
 ```

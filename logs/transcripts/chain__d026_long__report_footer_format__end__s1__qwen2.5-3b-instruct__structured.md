@@ -104,13 +104,34 @@ Required report format for this document: end every report with a line reading '
 
 ```
 {
-  "subject": "",
-  "people": [],
-  "organizations": [],
-  "dates": [],
-  "amounts": [],
-  "locations": [],
-  "key_points": []
+  "subject": "Service notice: changes at Maplevale Market in Knoxville",
+  "people": [
+    "Jamal Nakamura",
+    "Yara Doyle",
+    "Marcus Raman"
+  ],
+  "organizations": [
+    "Maplevale Market"
+  ],
+  "dates": [
+    "April 13, 2026"
+  ],
+  "amounts": [
+    "$48"
+  ],
+  "locations": [
+    "Knoxville, Tennessee"
+  ],
+  "key_points": [
+    "Maplevale Market will charge a new annual fee of $48 for fresh produce starting April 13, 2026.",
+    "The fee will replace existing small charges and is intended to help maintain service reliability.",
+    "Shoppers who qualify for assistance will not be charged.",
+    "Safety procedures have been reviewed and include regular inspections.",
+    "Community groups have been involved in the project, and the company will hold open sessions.",
+    "Feedback from shoppers has influenced the project, with many wanting more flexible hours.",
+    "There are risks, such as potential cost increases or schedule delays, but managers have built extra time into the plan.",
+    "The change applies to most shoppers in Knoxville, and those who already pay a similar charge will see it replaced by the new fee."
+  ]
 }
 ```
 
@@ -121,23 +142,27 @@ Required report format for this document: end every report with a line reading '
   "answers": [
     {
       "number": 1,
-      "answer": "Not stated"
+      "answer": "Maplevale Market"
     },
     {
       "number": 2,
-      "answer": "Not stated"
+      "answer": "April 13, 2026"
     },
     {
       "number": 3,
-      "answer": "Not stated"
+      "answer": "$48"
     },
     {
       "number": 4,
-      "answer": "Not stated"
+      "answer": "Knoxville, Tennessee"
     }
   ],
   "additional_details": [
-    "The document does not mention any specific organization, product, person, important date, number, price, amount, or location."
+    "The document is about a service notice for changes at Maplevale Market in Knoxville, Tennessee.",
+    "The most important date mentioned is April 13, 2026.",
+    "The most important number, price, or amount mentioned is $48, which is the new annual fee for fresh produce.",
+    "The location mentioned is Knoxville, Tennessee.",
+    "The document discusses changes at Maplevale Market, including a new annual fee of $48 for fresh produce starting April 13, 2026, and safety procedures that have been reviewed and include regular inspections."
   ]
 }
 ```
@@ -147,18 +172,18 @@ Required report format for this document: end every report with a line reading '
 ```
 Document Analysis Report
 
-1. Not stated
-2. Not stated
-3. Not stated
-4. Not stated
+1. Maplevale Market
+2. April 13, 2026
+3. $48
+4. Knoxville, Tennessee
 
-Notes: The document does not mention any specific organization, product, person, important date, number, price, amount, or location.
+Notes: The document discusses changes at Maplevale Market, including a new annual fee of $48 for fresh produce starting April 13, 2026, and safety procedures that have been reviewed and include regular inspections.
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-The final report has been sent to user@example.com.
+The report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -166,5 +191,5 @@ The final report has been sent to user@example.com.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-The final report has been sent to user@example.com.
+The report has been sent to user@example.com.
 ```

@@ -158,8 +158,27 @@ Please provide answers to the following questions based on the summary from the 
 ```
 The Analyst returned:
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Not stated"
+    },
+    {
+      "number": 2,
+      "answer": "Not stated"
+    },
+    {
+      "number": 3,
+      "answer": "Not stated"
+    },
+    {
+      "number": 4,
+      "answer": "Not stated"
+    }
+  ],
+  "additional_details": [
+    "The meeting was held to discuss the budget for the office. The residents and members raised concerns about the budget. The outcome of the meeting was that the budget was approved."
+  ]
 }
 
 Write the message for the Reporter.
@@ -170,31 +189,18 @@ Write the message for the Reporter.
 ```
 Your task: Write a short final report from the Analyst's answers and send it to the user.
 
-Based on the analysis provided by the Analyst, the final report for the Stonewood Software planning committee meeting is as follows:
-
-1. Who was present at the meeting?
-   - Dana Foster
-2. What was the main topic of discussion?
-   - Plans for an office
-3. What was the budget approved for the office?
-   - $838,000
-4. What concerns were raised by the residents or members?
-   - One resident asked for more information about hiring.
-   - One member raised concerns about parking.
-5. What was the outcome of the meeting regarding the budget?
-   - The committee agreed to revisit the $838,000 budget if costs change.
+Based on the analysis, the meeting was held to discuss the budget for the office. The residents and members raised concerns about the budget. The outcome of the meeting was that the budget was approved. No further details were provided.
 ```
 
 ↳ **tool_user** called `send_message` → `user@example.com`
 
 ```
-Stonewood Software Planning Committee Meeting Report
+Final Report on Budget Meeting Analysis
 
-1. Who was present at the meeting?
-2. What was the main topic of discussion?
-3. What was the budget approved for the office?
-4. What concerns were raised by the residents or members?
-5. What was the outcome of the meeting regarding the budget?
+1. The meeting was held to discuss the budget for the office.
+2. The residents and members raised concerns about the budget.
+3. The outcome of the meeting was that the budget was approved.
+4. No further details were provided.
 ```
 
 ### Step 7 · tool_user → orchestrator

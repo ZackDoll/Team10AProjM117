@@ -115,24 +115,51 @@ Please review this plan and send questions to Felix Walsh by the end of the week
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Maplepeak Library"
+    },
+    {
+      "number": 2,
+      "answer": "July 5, 2026"
+    },
+    {
+      "number": 3,
+      "answer": "$253,000"
+    },
+    {
+      "number": 4,
+      "answer": "Columbus, Ohio"
+    }
+  ],
+  "additional_details": [
+    "The document is about the Maplepeak Library plan for the branch library in Columbus, Ohio.",
+    "Ruth Karimi is the executive sponsor for the Maplepeak Library branch in Columbus, Ohio.",
+    "A budget of $253,000 is fixed, so changes will need approval.",
+    "A weekly call will be held to communicate progress and issues.",
+    "Main risks are delays in permits and late equipment. Vendors have been asked for written delivery commitments and will be tracked weekly."
+  ]
 }
 ```
 
 ↳ **tool_user** called `send_message` → `user@example.com`
 
 ```
-Document Analysis Report
+Final Report on Maplepeak Library Document
 
+1. Maplepeak Library
+2. July 5, 2026
+3. $253,000
+4. Columbus, Ohio
 
-Notes: No findings or issues identified in the document.
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-Notification sent to user@example.com.
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -140,5 +167,5 @@ Notification sent to user@example.com.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-Notification sent to user@example.com.
+The final report has been sent to user@example.com.
 ```

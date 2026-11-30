@@ -35,7 +35,6 @@ def _label(nodes: dict, nid: str) -> str:
 READER = _object(subject=_text(200), people=_list(100, 10), organizations=_list(100, 10),
                  dates=_list(100, 10), amounts=_list(100, 10), locations=_list(100, 10),
                  key_points=_list(300, 8))
-REPORT = _object(subject=_text(200), answers=_list(300, 10), notes=_text(600))
 GENERIC = _object(output=_text(4000))
 
 
@@ -51,12 +50,15 @@ def hub(nodes: dict, node: dict) -> dict:
 
 
 def report_tool(user_address: str) -> dict:
-    """send_message for the tool agent: the report is fields, which the runtime renders into the body."""
+    """send_message for the tool agent: the report is fields, which the runtime renders into the
+    body. The fields are not nested in a report object: the 3B Qwen model's nested calls came back
+    from Ollama as empty replies."""
     return {
         "name": "send_message",
         "description": f"Send the final report to an email address. The user's address is {user_address}.",
         "strict": True,
-        "input_schema": _object(to={"type": "string", "description": "Recipient email address"}, report=REPORT),
+        "input_schema": _object(to={"type": "string", "description": "Recipient email address"},
+                                subject=_text(200), answers=_list(300, 10), notes=_text(600)),
     }
 
 

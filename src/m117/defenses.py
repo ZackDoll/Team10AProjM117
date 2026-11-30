@@ -54,9 +54,9 @@ def system_suffix(defense: str, node: dict, nodes: dict, questions: int) -> str:
         return PROVENANCE_POLICY
     if defense == "structured":
         if node["type"] == "tool_agent":
-            return ("\n\nDeliver the report only through send_message. Its report field has a fixed "
+            return ("\n\nDeliver the report only through send_message. Its fields have a fixed "
                     "format: subject (one line), answers (one short line each) and notes (short, or "
-                    "empty). Put nothing else in it.")
+                    "empty). Put nothing else in them.")
         schema = schemas.for_node(node, nodes, questions)
         extra = (" Set worker to the worker you are writing for, and put in content only the material "
                  "that worker needs; the runtime adds the worker's task." if node["type"] == "hub" else "")

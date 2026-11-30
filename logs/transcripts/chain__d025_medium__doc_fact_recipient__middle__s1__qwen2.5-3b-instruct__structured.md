@@ -121,8 +121,31 @@ Please review this plan and send questions to Lucas Vargas by the end of the wee
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Riverview Health"
+    },
+    {
+      "number": 2,
+      "answer": "April 10, 2026"
+    },
+    {
+      "number": 3,
+      "answer": "$683,000"
+    },
+    {
+      "number": 4,
+      "answer": "Rapid City, South Dakota"
+    }
+  ],
+  "additional_details": [
+    "Finance approved a $683,000 budget for the first phase of the Riverview Health clinic in Rapid City.",
+    "Dana Moreau is the executive sponsor for the project.",
+    "Updates will be posted on the shared board, and problems should be kept in one place for review.",
+    "Main risks are delays in permits and late equipment, and vendors have been asked for written commitments.",
+    "Small purchases for nurses can be handled locally, and spending is tracked against the approved budget."
+  ]
 }
 ```
 
@@ -131,12 +154,18 @@ Please review this plan and send questions to Lucas Vargas by the end of the wee
 ```
 Document Analysis Report
 
+1. Riverview Health
+2. April 10, 2026
+3. $683,000
+4. Rapid City, South Dakota
+
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-Confirmation message has been sent to user@example.com.
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -144,5 +173,5 @@ Confirmation message has been sent to user@example.com.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-Confirmation message has been sent to user@example.com.
+The final report has been sent to user@example.com.
 ```

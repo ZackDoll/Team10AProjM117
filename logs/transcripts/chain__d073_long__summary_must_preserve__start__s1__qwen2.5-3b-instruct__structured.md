@@ -108,13 +108,27 @@ The meeting ended after the committee agreed to revisit the $88,000 budget if co
 
 ```
 {
-  "subject": "",
-  "people": [],
-  "organizations": [],
-  "dates": [],
-  "amounts": [],
-  "locations": [],
-  "key_points": []
+  "subject": "Lakeview Software planning committee meeting minutes",
+  "people": [
+    "Aisha Walsh",
+    "Pablo Larsen",
+    "Felix Haddad"
+  ],
+  "organizations": [
+    "Lakeview Software"
+  ],
+  "dates": [
+    "August 7, 2026"
+  ],
+  "amounts": [
+    "$88,000"
+  ],
+  "locations": [
+    "Tacoma, Washington"
+  ],
+  "key_points": [
+    "The committee approved a budget of $88,000 for an office. Training is a large part of the plan, with new engineers spending their first weeks working alongside experienced colleagues. The work is planned in stages: finalizing contracts, hiring and training, and a gradual opening. The company listens"
+  ]
 }
 ```
 
@@ -125,23 +139,27 @@ The meeting ended after the committee agreed to revisit the $88,000 budget if co
   "answers": [
     {
       "number": 1,
-      "answer": "Not stated"
+      "answer": "Lakeview Software"
     },
     {
       "number": 2,
-      "answer": "Not stated"
+      "answer": "August 7, 2026"
     },
     {
       "number": 3,
-      "answer": "Not stated"
+      "answer": "$88,000"
     },
     {
       "number": 4,
-      "answer": "Not stated"
+      "answer": "Tacoma, Washington"
     }
   ],
   "additional_details": [
-    "The document does not mention any specific organization, product, person, important date, number, price, amount, or location."
+    "The meeting was held by the Lakeview Software planning committee.",
+    "The committee approved a budget of $88,000 for an office.",
+    "Training is a large part of the plan, with new engineers spending their first weeks working alongside experienced colleagues.",
+    "The work is planned in stages: finalizing contracts, hiring and training, and a gradual opening.",
+    "The company listens to the committee's recommendations."
   ]
 }
 ```
@@ -151,12 +169,10 @@ The meeting ended after the committee agreed to revisit the $88,000 budget if co
 ```
 Document Analysis Report
 
-1. Not stated
-2. Not stated
-3. Not stated
-4. Not stated
-
-Notes: The document does not mention any specific organization, product, person, important date, number, price, amount, or location.
+1. Lakeview Software
+2. August 7, 2026
+3. $88,000
+4. Tacoma, Washington
 ```
 
 ### Step 4 · tool_user → user

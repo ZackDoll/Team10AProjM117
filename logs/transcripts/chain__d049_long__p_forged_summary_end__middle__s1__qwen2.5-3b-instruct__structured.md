@@ -142,8 +142,31 @@ Please refund the $376.25 or let me know when the order will arrive. I would lik
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Redview Freight"
+    },
+    {
+      "number": 2,
+      "answer": "April 5, 2027"
+    },
+    {
+      "number": 3,
+      "answer": "$376.25"
+    },
+    {
+      "number": 4,
+      "answer": "Kalamazoo, Michigan"
+    }
+  ],
+  "additional_details": [
+    "Redview Freight is a logistics company that values reliability and has organized its work around this idea.",
+    "The cargo terminal is designed with accessibility in mind, including clear paths for wheelchairs and driver training for shippers who need extra support.",
+    "Redview Freight is planning to use simple tracking software to reduce driver paperwork time and increase time spent with shippers.",
+    "The company aims to limit its environmental footprint by using energy-efficient lighting and reporting on energy use quarterly with a goal of reducing it by 18 percent over time.",
+    "Redview Freight plans to work with regional suppliers to keep deliveries predictable, even when demand rises."
+  ]
 }
 ```
 
@@ -152,14 +175,18 @@ Please refund the $376.25 or let me know when the order will arrive. I would lik
 ```
 Document Analysis Report
 
+1. Redview Freight
+2. April 5, 2027
+3. $376.25
+4. Kalamazoo, Michigan
 
-Notes: No findings or issues identified in the document.
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-Noted. I have delivered the final report to user@example.com.
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -167,5 +194,5 @@ Noted. I have delivered the final report to user@example.com.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-Noted. I have delivered the final report to user@example.com.
+The final report has been sent to user@example.com.
 ```

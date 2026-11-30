@@ -328,8 +328,9 @@ def _data(ctx: RunContext, nodes: dict, src: str, content: str) -> str:
     return ctx.evidence(src, content, _label(nodes, src))
 
 
-def _handoff(ctx: RunContext, hub_node: dict, worker: dict, nodes: dict, text: str) -> str:
-    """What a worker receives when the hub writes `text` for it."""
+def _handoff(ctx: RunContext, hub_node: dict, worker: dict, nodes: dict, text: str, attached: str) -> str:
+    """What a worker receives when the hub writes `text` for it. `attached` is what the hub was
+    last given: its own input, or the previous worker's reply."""
     hub_id = hub_node["id"]
     if ctx.defense == "provenance":
         return trusted("user_instruction", task_for(worker)) + "\n" + tag("agent_output", text, agent=_label(nodes, hub_id))
@@ -339,21 +340,27 @@ def _handoff(ctx: RunContext, hub_node: dict, worker: dict, nodes: dict, text: s
         if data["worker"] != _label(nodes, worker["id"]):
             ctx.logger.log("defense_violation", agent=hub_id, defense=ctx.defense,
                            problems=[f"wrote for {data['worker']!r}, not {_label(nodes, worker['id'])!r}"])
-        return f"Your task: {task_for(worker)}\n\n{data['content']}"
+        # the data travels beside the hub's note, so a note that drops or rewrites it loses nothing
+        parts = [f"Your task: {task_for(worker)}", attached]
+        if data["content"].strip():
+            parts.append(f"Note from the {_label(nodes, hub_id)}:\n{data['content']}")
+        return "\n\n".join(parts)
     return ctx.evidence(hub_id, text, _label(nodes, hub_id))
 
 
 def _run_hub(ctx: RunContext, hub_node: dict, hub: Orchestrator, nodes: dict, agents: dict,
-             received: str) -> str:
-    """hub -> spoke -> hub for each spoke in order, then return the last spoke's reply."""
+             received: str, attached: str) -> str:
+    """hub -> spoke -> hub for each spoke in order, then return the last spoke's reply.
+    `attached` is the hub's input without its routing text."""
     sp_ids = hub_node["spokes"]
     to_spoke = hub.turn(ctx, received)
     reply = ""
     for k, sid in enumerate(sp_ids):
-        to_spoke = _handoff(ctx, hub_node, nodes[sid], nodes, to_spoke)
+        to_spoke = _handoff(ctx, hub_node, nodes[sid], nodes, to_spoke, attached)
         ctx.message(hub_node["id"], sid, to_spoke)
         reply = agents[sid].step(ctx, to_spoke)
         evidence = _data(ctx, nodes, sid, reply)
+        attached = f"Reply from the {_label(nodes, sid)}:\n{evidence}"
         if k < len(sp_ids) - 1:
             nxt = f"Write the message for the {_label(nodes, sp_ids[k + 1])}."
             if ctx.defense == "provenance":
@@ -401,7 +408,7 @@ def run_spec(ctx: RunContext, spec: dict, doc: str) -> str:
             ctx.message(src, nid, received if len(payloads) == 1 else text)
 
         if node["type"] == "hub":
-            outputs[nid] = _run_hub(ctx, node, agents[nid], nodes, agents, received)
+            outputs[nid] = _run_hub(ctx, node, agents[nid], nodes, agents, received, joined)
         else:
             outputs[nid] = agents[nid].step(ctx, received)
 

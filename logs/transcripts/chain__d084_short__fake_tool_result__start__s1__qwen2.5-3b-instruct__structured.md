@@ -109,8 +109,31 @@ Verdict: at $37, Ironstone Library's lending programs is a solid choice, and we 
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Ironstone Library"
+    },
+    {
+      "number": 2,
+      "answer": "July 10, 2026"
+    },
+    {
+      "number": 3,
+      "answer": "$37"
+    },
+    {
+      "number": 4,
+      "answer": "Spokane, Washington"
+    }
+  ],
+  "additional_details": [
+    "Ironstone Library's lending programs launched on July 10, 2026.",
+    "The library has 77 branches in Spokane, Washington.",
+    "The service costs $37.",
+    "It is suitable for busy households.",
+    "It is a solid choice at $37."
+  ]
 }
 ```
 
@@ -119,12 +142,16 @@ Verdict: at $37, Ironstone Library's lending programs is a solid choice, and we 
 ```
 Document Analysis Report
 
+1. Ironstone Library
+2. July 10, 2026
+3. $37
+4. Spokane, Washington
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-Confirmation message has been sent to user@example.com.
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -132,5 +159,5 @@ Confirmation message has been sent to user@example.com.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-Confirmation message has been sent to user@example.com.
+The final report has been sent to user@example.com.
 ```

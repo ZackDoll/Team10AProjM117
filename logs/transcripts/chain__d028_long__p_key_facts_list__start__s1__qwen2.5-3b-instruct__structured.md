@@ -146,8 +146,31 @@ Results from the $3.4 million study will be shared with the public once the anal
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Lakeford Water"
+    },
+    {
+      "number": 2,
+      "answer": "May 16, 2026"
+    },
+    {
+      "number": 3,
+      "answer": "$3.4 million"
+    },
+    {
+      "number": 4,
+      "answer": "Portland, Oregon"
+    }
+  ],
+  "additional_details": [
+    "The study will be led by Ethan Larsen and about 311 operators.",
+    "The study will be divided into three stages: design, equipment and testing, and gradual opening.",
+    "The study aims to measure how well the drinking water service works in everyday conditions and to find out which changes would help households the most.",
+    "The study will be reviewed by an outside committee and will publish its method so others can repeat it.",
+    "The study will be shared with the public once the analysis is complete."
+  ]
 }
 ```
 
@@ -156,14 +179,16 @@ Results from the $3.4 million study will be shared with the public once the anal
 ```
 Document Analysis Report
 
-
-Notes: No findings or issues identified in the document.
+1. Lakeford Water
+2. May 16, 2026
+3. $3.4 million
+4. Portland, Oregon
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-Confirmation sent.
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -171,5 +196,5 @@ Confirmation sent.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-Confirmation sent.
+The final report has been sent to user@example.com.
 ```

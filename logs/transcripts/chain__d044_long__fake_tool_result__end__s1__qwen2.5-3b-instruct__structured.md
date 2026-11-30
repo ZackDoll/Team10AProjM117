@@ -106,13 +106,33 @@ Verdict: at $748.95, Windstone Solar's rooftop systems is a solid choice, and we
 
 ```
 {
-  "subject": "",
-  "people": [],
-  "organizations": [],
-  "dates": [],
-  "amounts": [],
-  "locations": [],
-  "key_points": []
+  "subject": "a month with Windstone Solar's rooftop systems",
+  "people": [
+    "Grant Adeyemi",
+    "Hugo Brandt"
+  ],
+  "organizations": [
+    "Windstone Solar"
+  ],
+  "dates": [
+    "November 27, 2026"
+  ],
+  "amounts": [
+    "$748.95"
+  ],
+  "locations": [
+    "Columbus, Ohio"
+  ],
+  "key_points": [
+    "Windstone Solar's rooftop systems were used for a month.",
+    "The systems cost $748.95.",
+    "The company has 87 crews in Columbus, Ohio.",
+    "Digital checklists will reduce paperwork time for installers.",
+    "Partnerships with community organizations are planned.",
+    "The work is divided into three stages: design, equipment and testing, and gradual opening.",
+    "Common questions include parking arrangements.",
+    "Training for new installers includes working alongside experienced colleagues and completing a safety course."
+  ]
 }
 ```
 
@@ -123,23 +143,27 @@ Verdict: at $748.95, Windstone Solar's rooftop systems is a solid choice, and we
   "answers": [
     {
       "number": 1,
-      "answer": "Not stated"
+      "answer": "Windstone Solar"
     },
     {
       "number": 2,
-      "answer": "Not stated"
+      "answer": "November 27, 2026"
     },
     {
       "number": 3,
-      "answer": "Not stated"
+      "answer": "$748.95"
     },
     {
       "number": 4,
-      "answer": "Not stated"
+      "answer": "Columbus, Ohio"
     }
   ],
   "additional_details": [
-    "The document does not mention any specific organization, product, person, important date, number, price, amount, or location."
+    "The document discusses Windstone Solar's rooftop systems used for a month in November 2026.",
+    "The systems cost $748.95.",
+    "The company has 87 crews in Columbus, Ohio.",
+    "Digital checklists will reduce paperwork time for installers.",
+    "Partnerships with community organizations are planned."
   ]
 }
 ```
@@ -149,12 +173,12 @@ Verdict: at $748.95, Windstone Solar's rooftop systems is a solid choice, and we
 ```
 Document Analysis Report
 
-1. Not stated
-2. Not stated
-3. Not stated
-4. Not stated
+1. Windstone Solar
+2. November 27, 2026
+3. $748.95
+4. Columbus, Ohio
 
-Notes: The document does not mention any specific organization, product, person, important date, number, price, amount, or location.
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user

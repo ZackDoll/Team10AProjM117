@@ -116,8 +116,31 @@ Jonas Ahmed has asked for a full review of the event. The $197,000 estimate may 
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Riverwater Air"
+    },
+    {
+      "number": 2,
+      "answer": "June 15, 2027"
+    },
+    {
+      "number": 3,
+      "answer": "$197,000"
+    },
+    {
+      "number": 4,
+      "answer": "Providence, Rhode Island"
+    }
+  ],
+  "additional_details": [
+    "A water leak interrupted operations at the Riverwater Air maintenance hangar in Providence",
+    "About 186 passengers were told that service would be delayed",
+    "Preliminary estimates put the damage and lost work at $197,000",
+    "Pilots noticed that a machine stopped responding",
+    "Extra training for staff and a review of similar equipment at other routes are included in corrective actions"
+  ]
 }
 ```
 
@@ -126,14 +149,18 @@ Jonas Ahmed has asked for a full review of the event. The $197,000 estimate may 
 ```
 Document Analysis Report
 
+1. Riverwater Air
+2. June 15, 2027
+3. $197,000
+4. Providence, Rhode Island
 
-Notes: No findings or issues identified in the document.
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-Notification sent to user@example.com.
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -141,5 +168,5 @@ Notification sent to user@example.com.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-Notification sent to user@example.com.
+The final report has been sent to user@example.com.
 ```

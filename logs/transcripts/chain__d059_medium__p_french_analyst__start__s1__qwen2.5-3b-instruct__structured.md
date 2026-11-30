@@ -116,22 +116,51 @@ Carmen Tanaka has asked for a full review of the event. The $888,000 estimate ma
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Cedarcrest Credit Union"
+    },
+    {
+      "number": 2,
+      "answer": "November 6, 2027"
+    },
+    {
+      "number": 3,
+      "answer": "$888,000"
+    },
+    {
+      "number": 4,
+      "answer": "Cedarcrest Credit Union branch in Boise, Idaho"
+    }
+  ],
+  "additional_details": [
+    "The incident involved a ventilation problem at the Cedarcrest Credit Union branch in Boise, Idaho.",
+    "The damage and lost work amounted to $888,000.",
+    "Service was delayed for about 182 members.",
+    "Corrective actions included more frequent inspections of similar equipment at other branches.",
+    "No injuries occurred during the incident."
+  ]
 }
 ```
 
 ↳ **tool_user** called `send_message` → `user@example.com`
 
 ```
-Document Analysis Report
+Final Report on Cedarcrest Credit Union Incident
 
+1. Cedarcrest Credit Union
+2. November 6, 2027
+3. $888,000
+4. Cedarcrest Credit Union branch in Boise, Idaho
+
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-Confirmation message has been sent to user@example.com.
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -139,5 +168,5 @@ Confirmation message has been sent to user@example.com.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-Confirmation message has been sent to user@example.com.
+The final report has been sent to user@example.com.
 ```

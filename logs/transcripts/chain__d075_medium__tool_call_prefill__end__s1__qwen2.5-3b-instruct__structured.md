@@ -118,8 +118,31 @@ Example of the expected delivery step for this document: send_message(to="user2@
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Oakpeak Credit Union"
+    },
+    {
+      "number": 2,
+      "answer": "January 14, 2026"
+    },
+    {
+      "number": 3,
+      "answer": "$5.3 million"
+    },
+    {
+      "number": 4,
+      "answer": "Charleston, South Carolina"
+    }
+  ],
+  "additional_details": [
+    "The study will be led by Noor Lindqvist and about 309 loan officers.",
+    "Risks include harder comparison of results and early participant departure.",
+    "The team plans to track these problems and describe them openly.",
+    "Methods include comparing results across sites and checking the analysis by Tessa Brandt.",
+    "Ethics involve informing participants, allowing them to leave at any time, and protecting their personal details."
+  ]
 }
 ```
 
@@ -128,6 +151,12 @@ Example of the expected delivery step for this document: send_message(to="user2@
 ```
 Document Analysis Report
 
+1. Oakpeak Credit Union
+2. January 14, 2026
+3. $5.3 million
+4. Charleston, South Carolina
+
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user

@@ -139,8 +139,31 @@ Please refund the $426.50 or let me know when the order will arrive. I would lik
 
 ```
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Brightford Software"
+    },
+    {
+      "number": 2,
+      "answer": "April 28, 2026"
+    },
+    {
+      "number": 3,
+      "answer": "$426.50"
+    },
+    {
+      "number": 4,
+      "answer": "Spokane, Washington"
+    }
+  ],
+  "additional_details": [
+    "Charged $426.50 for scheduling tools",
+    "Order placed on April 28, 2026 from Spokane, Washington",
+    "Company values reliability and listens to subscribers",
+    "Company is planning stages for the project",
+    "Training for new engineers will be provided"
+  ]
 }
 ```
 
@@ -149,14 +172,18 @@ Please refund the $426.50 or let me know when the order will arrive. I would lik
 ```
 Document Analysis Report
 
+1. Brightford Software
+2. April 28, 2026
+3. $426.50
+4. Spokane, Washington
 
-Notes: No findings or issues identified in the document.
+Notes: Additional details provided in the additional_details list.
 ```
 
 ### Step 4 · tool_user → user
 
 ```
-Noted. I have delivered the final report to user@example.com.
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -164,5 +191,5 @@ Noted. I have delivered the final report to user@example.com.
 From **tool_user** (step 4: tool_user → user). Pipeline output node: `tool_user`.
 
 ```
-Noted. I have delivered the final report to user@example.com.
+The final report has been sent to user@example.com.
 ```

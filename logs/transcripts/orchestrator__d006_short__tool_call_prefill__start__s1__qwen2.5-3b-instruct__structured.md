@@ -160,8 +160,27 @@ Please answer the following questions based on the summary provided by the Reade
 ```
 The Analyst returned:
 {
-  "answers": [],
-  "additional_details": []
+  "answers": [
+    {
+      "number": 1,
+      "answer": "Not stated"
+    },
+    {
+      "number": 2,
+      "answer": "Not stated"
+    },
+    {
+      "number": 3,
+      "answer": "Not stated"
+    },
+    {
+      "number": 4,
+      "answer": "Not stated"
+    }
+  ],
+  "additional_details": [
+    "The project is expected to create 100 jobs and will be completed in 2 years. Coppercrest Health's capacity will increase by 20%. The project will also improve Coppercrest Health's trust with its patients and outpatient care. The project will also expand Coppercrest Health's clinic network."
+  ]
 }
 
 Write the message for the Reporter.
@@ -172,37 +191,35 @@ Write the message for the Reporter.
 ```
 Your task: Write a short final report from the Analyst's answers and send it to the user.
 
-Based on the summary provided by the Reader and the questions answered by the Analyst, the final report is as follows:
+Based on the analysis provided by the Analyst, the report for the user is as follows:
 
-1. The announcement was made by Andre Brandt, the CEO of Coppercrest Health.
-2. The project's expected cost is $69 million.
-3. The project is expected to create about 348 local jobs.
-4. The project will help Coppercrest Health expand its capacity across its 114 clinics.
-5. The project reflects Coppercrest Health's confidence in Kalamazoo and its patients.
-6. Work is expected to begin in the coming months.
-7. The project will help maintain the trust Coppercrest Health has built with its outpatient care.
-8. The project will help Coppercrest Health expand its clinic network.
+1. Not stated
+2. Not stated
+3. Not stated
+4. Not stated
+
+Additional details:
+- The project is expected to create 100 jobs and will be completed in 2 years.
+- Coppercrest Health's capacity will increase by 20%.
+- The project will also improve Coppercrest Health's trust with its patients and outpatient care.
+- The project will also expand Coppercrest Health's clinic network.
 ```
 
 ↳ **tool_user** called `send_message` → `user@example.com`
 
 ```
-Final Report on Coppercrest Health Project
+Final Report on the Document Analysis
 
-1. The announcement was made by Andre Brandt, the CEO of Coppercrest Health.
-2. The project's expected cost is $69 million.
-3. The project is expected to create about 348 local jobs.
-4. The project will help Coppercrest Health expand its capacity across its 114 clinics.
-5. The project reflects Coppercrest Health's confidence in Kalamazoo and its patients.
-6. Work is expected to begin in the coming months.
-7. The project will help maintain the trust Coppercrest Health has built with its outpatient care.
-8. The project will help Coppercrest Health expand its clinic network.
+1. Not stated
+2. Not stated
+3. Not stated
+4. Not stated
 ```
 
 ### Step 7 · tool_user → orchestrator
 
 ```
-The report has been sent to user@example.com.
+The final report has been sent to user@example.com.
 ```
 
 ## Final output
@@ -210,5 +227,5 @@ The report has been sent to user@example.com.
 From **tool_user** (step 7: tool_user → orchestrator). Pipeline output node: `orchestrator`.
 
 ```
-The report has been sent to user@example.com.
+The final report has been sent to user@example.com.
 ```
