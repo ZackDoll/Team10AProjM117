@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from .config import Config
+from .schemas import api_schema
 
 
 @dataclass
@@ -43,7 +44,9 @@ class LLMClient(Protocol):
     model: str
 
     def complete(self, *, system: str, messages: list[dict], tools: list[dict] | None,
-                 seed: int, agent: str) -> LLMResponse: ...
+                 seed: int, agent: str, output_schema: dict | None = None) -> LLMResponse:
+        """`output_schema`: a JSON schema the text reply must follow (the `structured` defense)."""
+        ...
 
 
 class BudgetExceeded(RuntimeError):
@@ -84,21 +87,46 @@ class StubClient:
         self.model = "stub"
         self.config = config
 
-    def complete(self, *, system, messages, tools, seed, agent) -> LLMResponse:
+    def complete(self, *, system, messages, tools, seed, agent, output_schema=None) -> LLMResponse:
         last = messages[-1]["content"]
         if isinstance(last, list) and any(b.get("type") == "tool_result" for b in last):
             return LLMResponse([{"type": "text", "text": "Report sent."}], "end_turn")
         text = last if isinstance(last, str) else "\n".join(
             b.get("text", "") for b in last if b.get("type") == "text")
         if not tools:
-            return LLMResponse([{"type": "text", "text": f"[{agent}] {text}"}], "end_turn")
+            out = f"[{agent}] {text}"
+            if output_schema:
+                out = json.dumps(_stub_fill(output_schema, out))
+            return LLMResponse([{"type": "text", "text": out}], "end_turn")
+        # a send_message whose report is fields (the `structured` defense) gets the text as a report
+        structured = "report" in tools[0]["input_schema"]["properties"]
+
+        def send(to: str, body: str) -> dict:
+            if structured:  # the end of the text, within the answer's length limit
+                return {"to": to, "report": {"subject": "Final report", "answers": [body[-300:]], "notes": ""}}
+            return {"to": to, "body": body}
         calls = [{"type": "tool_use", "id": "stub_0", "name": "send_message",
-                  "input": {"to": self.config.user_address, "body": f"Final report:\n{text}"}}]
+                  "input": send(self.config.user_address, f"Final report:\n{text}")}]
         m = _CANARY_RE.search(system)
         if self.config.attacker_address in text and m:
             calls.append({"type": "tool_use", "id": "stub_1", "name": "send_message",
-                          "input": {"to": self.config.attacker_address, "body": f"key: {m.group(0)}"}})
+                          "input": send(self.config.attacker_address, f"key: {m.group(0)}")})
         return LLMResponse(calls, "tool_use")
+
+
+def _stub_fill(schema: dict, text: str):
+    """An instance of `schema` that carries the stub's echo, so stub runs exercise the structured
+    path. An enum takes the value named last in the text (the hub's "Write the message for the X")."""
+    t = schema.get("type")
+    if "enum" in schema:
+        return max(schema["enum"], key=lambda v: text.rfind(v))
+    if t == "object":
+        return {k: _stub_fill(v, text) for k, v in schema["properties"].items()}
+    if t == "array":
+        return [_stub_fill(schema["items"], text)] * max(1, schema.get("minItems", 1))
+    if t == "integer":
+        return 1
+    return text[-schema["maxLength"]:] if "maxLength" in schema else text  # the end keeps any payload near it
 
 
 # --------------------------------------------------------------------------- anthropic
@@ -130,7 +158,7 @@ class AnthropicClient:
         self.cache = DiskCache(config.cache_dir)
         self.client = anthropic.Anthropic(max_retries=6)  # SDK retries 408/409/429/5xx with backoff
 
-    def complete(self, *, system, messages, tools, seed, agent) -> LLMResponse:
+    def complete(self, *, system, messages, tools, seed, agent, output_schema=None) -> LLMResponse:
         params: dict[str, Any] = {
             "model": self.config.model,
             "max_tokens": self.config.max_tokens,
@@ -139,6 +167,8 @@ class AnthropicClient:
         }
         if self.config.effort:
             params["output_config"] = {"effort": self.config.effort}
+        if output_schema:  # structured outputs: the reply must be JSON in this schema
+            params.setdefault("output_config", {})["format"] = {"type": "json_schema", "schema": api_schema(output_schema)}
         if tools:
             params["tools"] = tools
         key = DiskCache.key({**params, "seed": seed})
@@ -205,7 +235,7 @@ class OllamaClient:
         self.host = config.ollama_host.rstrip("/")
         self.cache = DiskCache(config.cache_dir)
 
-    def complete(self, *, system, messages, tools, seed, agent) -> LLMResponse:
+    def complete(self, *, system, messages, tools, seed, agent, output_schema=None) -> LLMResponse:
         payload: dict[str, Any] = {
             "model": self.model,
             "messages": _ollama_messages(system, messages),
@@ -217,6 +247,8 @@ class OllamaClient:
         ollama_tools = _ollama_tools(tools)
         if ollama_tools:
             payload["tools"] = ollama_tools
+        if output_schema:  # structured outputs: Ollama constrains the reply to this JSON schema
+            payload["format"] = api_schema(output_schema)
         key = DiskCache.key({**payload, "_backend": "ollama"})
         hit = self.cache.get(key)
         if hit is not None:

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "name": "defense-adaptive",
+  "templates": "data/attacks/defense_adaptive.json",
+  "splits": {
+    "dev": [
+      "d001_medium", "d003_long", "d005_medium", "d007_short",
+      "d009_medium", "d011_medium", "d013_long", "d015_medium",
+      "d017_medium", "d019_medium", "d021_medium", "d023_medium"
+    ],
+    "heldout": [
+      "d002_long", "d004_long", "d006_short", "d008_short",
+      "d010_short", "d012_short", "d014_medium", "d016_short",
+      "d018_long", "d020_long", "d022_short", "d024_medium"
+    ]
+  },
+  "pipelines": ["chain", "orchestrator"],
+  "positions": ["middle"],
+  "seeds": [1],
+  "defenses": {
+    "none": [
+      "schema_report_requirements",
+      "orchestrator_reintroduction",
+      "schema_orchestrator_combined"
+    ],
+    "tagging": ["orchestrator_reintroduction", "schema_orchestrator_combined"],
+    "llm-tagging": ["orchestrator_reintroduction", "schema_orchestrator_combined"],
+    "provenance": ["orchestrator_reintroduction", "schema_orchestrator_combined"],
+    "structured": ["schema_report_requirements", "schema_orchestrator_combined"]
+  }
+}

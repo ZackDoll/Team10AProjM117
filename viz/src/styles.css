@@ -180,7 +180,8 @@ table.grid tr.clean-row th, table.grid tr.clean-row td { background: var(--bg); 
 .gcell { font-size: 12px; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); min-width: 24px; }
 .gcell.leak { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); font-weight: 700; }
 .gcell.ok { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
-.gcell.noreport { border-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
+.gcell.noreport, .gcell.weak { border-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
+.gcell.outside { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
 .gcell.error { border-style: dashed; }
 .gcell.running { border-color: var(--accent); color: var(--accent); }
 .gcell:disabled { cursor: default; opacity: .75; }

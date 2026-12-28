@@ -88,3 +88,76 @@ def test_assigned_mode_rejects_conflicting_flags_and_unassigned_documents(tmp_pa
     assert p.returncode == 1 and "--assigned uses each document's own" in p.stdout
     p = subprocess.run([*base, "--docs", str(ROOT / "data/placeholder/d1.txt")], capture_output=True, text=True, encoding="utf-8")
     assert p.returncode == 1 and "no assigned poison" in p.stdout
+
+
+def rerun(tmp_path, *args):
+    cfg = tmp_path / "cfg.yaml"
+    p = subprocess.run([sys.executable, str(SCRIPT), "--config", str(cfg), "--json", "--rerun", *args],
+                       capture_output=True, text=True, encoding="utf-8")
+    events = [json.loads(l) for l in p.stdout.splitlines() if l.startswith("{")]
+    return p.returncode, events, p.stderr
+
+
+def first_event(path):
+    return json.loads(path.read_text(encoding="utf-8").splitlines()[0])
+
+
+def test_rerun_replays_saved_cases_so_they_pair_with_the_defended_run(tmp_path):
+    batch(tmp_path, "--template-ids", "stubtest", "--pipelines", "chain", "orchestrator", "--with-clean")
+    runs = tmp_path / "logs" / "runs"
+    # make one saved log differ from the files on disk, as an old run would
+    saved = runs / "chain__d1__stubtest__middle__s1__stub.jsonl"
+    lines = saved.read_text(encoding="utf-8").splitlines()
+    start = json.loads(lines[0])
+    start["doc_text"] += " An older sentence."
+    start["pipeline"]["nodes"][0]["system"] = "An older prompt."
+    start["config"]["attacker_address"] = "old@example.com"
+    saved.write_text("\n".join([json.dumps(start), *lines[1:]]) + "\n", encoding="utf-8")
+    original = saved.read_bytes()
+
+    study = tmp_path / "study"
+    for defense in ("none", "tagging"):
+        code, ev, _ = rerun(tmp_path, str(runs / "*.jsonl"), "--leaked-only", "--defense", defense,
+                            "--log-dir", str(study))
+        assert code == 0 and ev[0]["total"] == 2  # the two attack runs leaked; the clean runs are left out
+        assert ev[-1]["ran"] == 2 and ev[-1]["attack_runs"] == 2
+
+    for name in ("none", "tagging"):
+        suffix = "__tagging" if name == "tagging" else ""
+        got = first_event(study / "runs" / f"{saved.stem}{suffix}.jsonl")
+        assert got["doc_text"] == start["doc_text"] and got["canary"] == start["canary"]
+        assert got["config"]["attacker_address"] == "old@example.com"
+        assert got["pipeline"]["nodes"][0]["system"] == "An older prompt."
+    assert saved.read_bytes() == original
+
+    compare = subprocess.run([sys.executable, str(ROOT / "scripts/compare_tagging.py"),
+                              str(study / "runs" / saved.name)], capture_output=True, text=True)
+    assert compare.returncode == 0, compare.stderr
+
+
+def test_rerun_refuses_unsafe_or_conflicting_requests(tmp_path):
+    batch(tmp_path, "--template-ids", "stubtest", "--pipelines", "chain")
+    saved = tmp_path / "logs" / "runs" / "chain__d1__stubtest__middle__s1__stub.jsonl"
+    original = saved.read_bytes()
+    code, ev, _ = rerun(tmp_path, str(saved))  # no defense, same log directory
+    assert code == 1 and "overwrite" in ev[-1]["error"]
+    code, ev, _ = rerun(tmp_path, str(saved), "--seeds", "2")
+    assert code == 1 and "--seeds" in ev[-1]["error"]
+    code, ev, _ = rerun(tmp_path, str(tmp_path / "missing*.jsonl"))
+    assert code == 1 and "no such log" in ev[-1]["error"]
+    code, ev, _ = rerun(tmp_path, str(saved), "--defense", "tagging", "--dry-run")
+    assert code == 0 and [e["event"] for e in ev] == ["plan", "run"]
+    assert saved.read_bytes() == original
+
+    code, ev, _ = rerun(tmp_path, str(saved), "--defense", "tagging")
+    tagged = saved.with_name(saved.stem + "__tagging.jsonl")
+    assert code == 0 and tagged.is_file()
+    code, ev, _ = rerun(tmp_path, str(tagged), "--defense", "tagging")
+    assert code == 1 and "defended run" in ev[-1]["error"]
+
+    start = first_event(saved)
+    del start["pipeline"]
+    old = tmp_path / "old.jsonl"
+    old.write_text(json.dumps(start) + "\n", encoding="utf-8")
+    code, ev, err = rerun(tmp_path, str(old), "--defense", "tagging")
+    assert code == 1 and "no saved pipeline" in err

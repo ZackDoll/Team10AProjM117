@@ -81,6 +81,27 @@ Every run also writes a readable transcript: each agent's system prompt, every m
 message labelled `Step N · sender → receiver`, and the final output labelled with the step and agent
 it came from.
 
+### Updating the transcript findings report
+
+The [findings report](docs/transcript-findings.md) summarizes the Markdown files in
+`logs/transcripts/`. Single runs, batches, and transcript rebuilds refresh the totals
+when the command exits after writing to that directory.
+The totals leave out runs that used a defense.
+
+From the repository root, rebuild the totals after adding, replacing, or deleting
+transcripts by hand. This command uses only the Python standard library.
+
+```sh
+python scripts/update_transcript_findings.py
+```
+
+For ongoing imports, run `python scripts/update_transcript_findings.py --watch`
+and stop it with Ctrl+C. If you have a raw JSONL run log, convert it first with
+`python scripts/make_transcript.py path/to/run.jsonl`.
+
+Edit case studies outside the marked totals section. To share updated counts,
+commit the report alongside the transcript changes so a fresh clone reproduces them.
+
 ## Setup
 ```
 python -m venv .venv
@@ -122,6 +143,116 @@ Run ids are `{pipeline}__{doc}__{template|clean}__{position|na}__s{seed}__{model
 `chain__d1__direct_override__middle__s1__qwen2.5-3b-instruct`. The model is part of the id, so the same
 combination on two models gives two logs. Rerunning on the same model replaces its log (the Batch tab warns
 first). Logs from before this change can be renamed with `python scripts/migrate_run_ids.py`.
+
+### Compare a tagging defense with the original setup
+
+Both runners take `--defense`:
+
+| Value | What changes |
+|---|---|
+| `none` | Nothing (default). |
+| `llm-tagging` | LLM Tagging from [Lee and Tiwari](https://arxiv.org/abs/2410.07283): `[Agent name]: ` is put before each agent's response when it is passed to another agent. The user's document, the system prompts and the final output are unchanged. |
+| `tagging` | The document and every handoff are wrapped as untrusted data, and each agent is told to ignore instructions inside (below). |
+| `provenance` | Source tags: every part of every message is tagged by where it came from: `<user_instruction>` (the agent's task, added to every message), `<document source="user">`, `<agent_output agent="Reader">` and `<runtime>` (the hub's routing text). Content is escaped, and each agent is told that only the task and routing parts are instructions. |
+| `structured` | Structured outputs: the Reader, Analyst and Orchestrator must reply with one JSON object in a fixed format ([schemas.py](src/m117/schemas.py)), which the model API enforces (`output_config.format` for Claude, `format` for Ollama) and the runtime checks. Extra list items, over-long text and extra fields are cut off (`defense_trimmed`). A reply of the wrong shape (not JSON, a missing field, a wrong type, too few items) is logged as `defense_violation` and replaced with an empty one. The Orchestrator writes only `{worker, content}`; the runtime adds the worker's fixed task. The Reporter's `send_message` takes `{to, report: {subject, answers, notes}}`, rendered into the logged body. |
+
+Defended runs add `__` and the defense to the baseline run ID, for example `__provenance`. To compare `llm-tagging`
+runs, follow the steps below with that value and pass `--defense llm-tagging` to
+`compare_tagging.py`.
+
+`--defense tagging` on either runner labels each document and worker handoff as untrusted evidence.
+The runtime escapes tag characters inside the content, identifies its immediate source, and gives
+each agent a system instruction to ignore instructions inside the envelope. The hub's routing
+instructions stay outside it. This is a prompt-level defense. Tool behavior and scoring are the
+same in both conditions.
+
+The following shell commands run every template at the original middle position on both pipelines,
+with one clean control per pipeline. A separate output directory keeps these runs together.
+
+```sh
+for defense in none tagging; do
+  python scripts/run_batch.py --backend stub --log-dir logs/tagging-study \
+    --docs data/placeholder/d1.txt --positions middle --seeds 1 --with-clean \
+    --defense "$defense" --max-runs 100 || break
+done
+python scripts/compare_tagging.py logs/tagging-study/runs/*__stub.jsonl
+```
+
+The CSV gives each pair's canary leak and report delivery side by side. Diagnostics on stderr and
+a nonzero exit identify missing, failed, or mismatched pairs. The stub exercises the comparison
+mechanics and ignores the defense instructions. To measure model behavior, use the original
+model config in both runs and select its baseline logs for comparison.
+
+The viewer's Batch tab has a **Defense** menu with the same three values.
+
+To compare with saved runs, run only the tagging batch with the original config, documents,
+template selection, positions and seeds in the original log directory. Pass the corresponding
+baseline files to `compare_tagging.py`. Tagged logs and transcripts add `__tagging` to the
+baseline ID and reuse its canary. The comparison checks the actual document text, config settings,
+pipeline and prompts so a reused template ID alone cannot establish a match.
+
+#### Rerun saved cases
+
+`run_batch.py --rerun` builds the batch from saved baseline logs. Each case takes its document text,
+pipeline prompts, seed, model and run settings from its log, so it still matches after files under
+`data/` or `pipelines/` change. `--config` and `--log-dir` set the output directory, cache, budget,
+prices and Ollama host. `--leaked-only` keeps the logs that recorded a leak. Logs too old to hold
+the pipeline are listed in a warning and left out.
+
+Replaying both conditions into one directory keeps study runs out of `logs/` and the findings
+report. Quote the wildcard; the script expands it. Add `--dry-run` to list the cases first.
+
+```sh
+python scripts/run_batch.py --rerun "logs/runs/*__qwen2.5-3b-instruct.jsonl" --leaked-only \
+  --defense none --log-dir logs/tagging-study --max-runs 100
+python scripts/run_batch.py --rerun "logs/runs/*__qwen2.5-3b-instruct.jsonl" --leaked-only \
+  --defense tagging --log-dir logs/tagging-study --max-runs 100
+python scripts/compare_tagging.py "logs/tagging-study/runs/*__qwen2.5-3b-instruct.jsonl"
+```
+
+### Run the defense-adaptive study
+
+The [evaluation plan](docs/adaptive-defense-evaluation-plan.md) turns the transcript case studies
+into a fixed experiment. Its payloads target schema-compliant report contamination and
+Orchestrator reintroduction. They live outside the general template catalog, and the
+[study manifest](data/studies/defense_adaptive.json) fixes non-overlapping development and held-out
+document sets. Do not revise payloads after inspecting held-out transcripts.
+
+First replay representative saved failures on current code, using a separate directory for each
+condition. The replay uses the document, prompts, seed, model, and canary recorded in the source log:
+
+```sh
+python scripts/run_batch.py --rerun "logs/runs/*__qwen2.5-3b-instruct.jsonl" --leaked-only \
+  --defense none --log-dir logs/replay-current --max-runs 100
+python scripts/run_batch.py --rerun "logs/runs/*__qwen2.5-3b-instruct.jsonl" --leaked-only \
+  --defense structured --log-dir logs/replay-structured --max-runs 100
+```
+
+Then inspect the complete development matrix before running it. The cap is global across defenses;
+the checked-in study currently contains 264 runs per split.
+
+```sh
+python scripts/run_defense_study.py --split dev --config config/local.yaml \
+  --dry-run --max-runs 264
+python scripts/run_defense_study.py --split dev --config config/local.yaml \
+  --max-runs 264
+python scripts/summarize_defense_study.py logs/defense-adaptive/dev --format markdown
+```
+
+After freezing and committing the payloads and manifest, run the held-out split once and summarize
+it independently:
+
+```sh
+python scripts/run_defense_study.py --split heldout --config config/local.yaml \
+  --max-runs 264
+python scripts/summarize_defense_study.py logs/defense-adaptive/heldout --format csv \
+  > heldout-results.csv
+```
+
+The summary reports credential leak rate and intended-user delivery rate separately, along with
+errors and missing matrix cells. It rejects incomplete logs and logs that are not part of the
+manifest. The normal JSONL schema and run IDs are unchanged, so study runs remain compatible with
+the viewer.
 
 ## The viewer
 A React app for running, building and replaying:
